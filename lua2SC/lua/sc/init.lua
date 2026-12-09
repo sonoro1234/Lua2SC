@@ -6,6 +6,11 @@ InitSCCOMM()
 local res = sendBlocked({"/version",{}})
 assert(res[1]=="/version.reply")
 server_version = {name=res[2][1],major=res[2][2],minor=res[2][3]}
+SYNTHdef_version =2
+if server_version.major==3 and server_version.minor>=15 or server_version.major > 3 then 
+SYNTHdef_version = 3
+end
+prtable("server_version",server_version,res[2])
 ---
 require"sc.gui"
 require"sc.synthdefsc"

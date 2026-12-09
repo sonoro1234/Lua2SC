@@ -1484,8 +1484,8 @@ function CreateScriptGUI()
 		--if co.span then print("SPAN",co.span[1],co.span[2]) end
 		local ScriptGUI = ScriptWindows[co.window] or ScriptGUI
 		if co.typex=="toggle" then
-			control.control=wx.wxToggleButton(ScriptGUI,co.tag, tostring(co.label),wx.wxDefaultPosition,wx.wxSize(40,20),wx.wxBORDER_NONE)
-			control.control:SetToolTip(tostring(co.label))
+			control.control=wx.wxToggleButton(ScriptGUI,co.tag, tostring(co.name),wx.wxDefaultPosition,wx.wxSize(40,20),wx.wxBORDER_NONE)
+			control.control:SetToolTip(tostring(co.name))
 		elseif co.typex=="button" then
 			control.control=wx.wxButton(ScriptGUI,co.tag, tostring(co.label),wx.wxDefaultPosition,wx.wxSize(40,20),wx.wxBORDER_NONE)
 			control.control:SetToolTip(tostring(co.label))
@@ -1553,7 +1553,7 @@ function CreateScriptGUI()
 			control= {control=false}
 		end
 		if not control.customclass then -- the not custom types (knob...)
-			if (control.label or co.name) and co.typex~= "label" then
+			if control.label and co.typex~= "label" then
 				local panel= wx.wxStaticBoxSizer(wx.wxVERTICAL, ScriptGUI,tostring(co.name or ""))
 				--local panel=wx.wxBoxSizer(wx.wxVERTICAL)
 				panel:Add(control.control,0,wx.wxALIGN_CENTER_HORIZONTAL)--+ wx.wxGROW)

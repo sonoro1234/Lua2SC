@@ -145,7 +145,7 @@ local function openchannels(SDefAutoGuis, panelMixer)
 					panel=panelcanales, --panelcanales[i],
 					value=player.channel.params.unmute or 1,
 					variable={"unmute"},
-					autogui = {node=player.channel.node,param="unmute",name=player.name.."_unmute"},
+					autogui = {node=player.channel.node,group=player.channel.group,param="unmute",name=player.name.."_unmute"},
 					type=GUITypes.onOffButton,
 					label=player.name or i,
 					FormatLabel=function() return player.name or i end,
@@ -169,7 +169,7 @@ local function openchannels(SDefAutoGuis, panelMixer)
 					panel=panelcanales, --i,
 					value=db2faderPos(amp2db(player.channel.params.level or 1)),
 					variable={"level"},
-					autogui = {node=player.channel.node,param="level",name=player.name.."_vol"},
+					autogui = {node=player.channel.node,group=player.channel.group,param="level",name=player.name.."_vol"},
 					type=GUITypes.vSlider,
 					label=string.format("%.2f",amp2db(player.channel.params.level or 1)),
 					Gui2Value=function(val) return db2amp(faderPos2db(val)) end,
@@ -196,7 +196,7 @@ local function openchannels(SDefAutoGuis, panelMixer)
 					panel=panelcanales, --i,
 					value=player.channel.params.pan or 0,
 					variable={"pan"},
-					autogui = {node=player.channel.node,param="pan",name=player.name.."_pan"},
+					autogui = {node=player.channel.node,group=player.channel.group,param="pan",name=player.name.."_pan"},
 					--width = 40,
 					--height = 30,
 					type=GUITypes.knob, --GUITypes.hSlider,
@@ -229,7 +229,7 @@ local function openchannels(SDefAutoGuis, panelMixer)
 						--value=db2faderPos(amp2db(GUIPlayers[i].envios[i2].level)),
 						value = GUIPlayers[i].envios[i2].level,
 						variable={"level"},
-						autogui = {node=player.envios[i2].node,param="pan",name=player.name.."_sendfx"},
+						autogui = {node=player.envios[i2].node,group=player.envios[i2].group,param="level",name=player.name.."_sendfx"},
 						type=GUITypes.knob,--GUITypes.hSlider ,--GUITypes.knob,
 						label=string.format("%.2f",amp2db(GUIPlayers[i].envios[i2].level)),
                         Gui2Value=function(val) return db2amp(faderPos2db(val)) end,
@@ -334,7 +334,7 @@ local function openchannelsGRID(SDefAutoGuis, panelMixer)
 					pos =  {row,i-1},
 					value=player.channel.params.unmute or 1,
 					variable={"unmute"},
-					autogui = {node=player.channel.node,param="unmute",name=player.name.."_unmute"},
+					autogui = {node=player.channel.node,group=player.channel.group,param="unmute",name=player.name.."_unmute"},
 					type=GUITypes.onOffButton,
 					label=player.name or i,
 					FormatLabel=function() return player.name or i end,
@@ -365,7 +365,7 @@ local function openchannelsGRID(SDefAutoGuis, panelMixer)
 					pos = {row,i-1},
 					value=db2faderPos(amp2db(player.channel.params.level or 1)),
 					variable={"level"},
-					autogui = {node=player.channel.node,param="level",name=player.name.."_vol"},
+					autogui = {node=player.channel.node,group=player.channel.group,param="level",name=player.name.."_vol"},
 					type=GUITypes.vSlider,
 					label=string.format("%.2f",amp2db(player.channel.params.level or 1)),
 					Gui2Value=function(val) return db2amp(faderPos2db(val)) end,
@@ -395,7 +395,7 @@ local function openchannelsGRID(SDefAutoGuis, panelMixer)
 					pos = {row,i-1},
 					value=player.channel.params.pan or 0,
 					variable={"pan"},
-					autogui = {node=player.channel.node,param="pan",name=player.name.."_pan"},
+					autogui = {node=player.channel.node,group=player.channel.group,param="pan",name=player.name.."_pan"},
 					--width = 40,
 					--height = 30,
 					type=GUITypes.knob, --GUITypes.hSlider,
@@ -433,7 +433,7 @@ local function openchannelsGRID(SDefAutoGuis, panelMixer)
 						--value=db2faderPos(amp2db(GUIPlayers[i].envios[i2].level)),
 						value = GUIPlayers[i].envios[i2].level,
 						variable={"level"},
-						autogui = {node=player.envios[i2].node,param="pan",name=player.name.."_sendfx"},
+						autogui = {node=player.envios[i2].node,group=player.envios[i2].group,param="level",name=player.name.."_sendfx"},
 						type=GUITypes.knob,--GUITypes.hSlider ,--GUITypes.knob,
 						label=string.format("%.2f",amp2db(GUIPlayers[i].envios[i2].level)),
                         Gui2Value=function(val) return db2amp(faderPos2db(val)) end,
@@ -500,7 +500,7 @@ function opengui()
 			panel=panelVolfx,
 			value=db2faderPos(amp2db(fx.channel.params.level or 1)),
 			variable={"level"},
-			autogui = {node = fx.channel.node, param = "level"},
+			autogui = {node = fx.channel.node,group = fx.channel.group, param = "level"},
 			type=GUITypes.vSlider,
 			label=string.format("%.2f",amp2db(fx.channel.params.level or 1)),
 			Gui2Value=function(val) return db2amp(faderPos2db(val)) end,
@@ -531,7 +531,7 @@ function opengui()
 				name="vol.",
 				panel=panelMaster, --i,
 				value=db2faderPos(amp2db(Master.params.level or 1),6),
-				autogui = {node = Master.node, param = "level", name = "master level"},
+				autogui = {node = Master.node, group= Master.group, param = "level", name = "master level"},
 				variable={"level"},
 				type=GUITypes.vSlider,
 				label=string.format("%.2f",amp2db(Master.params.level or 1)),
@@ -663,6 +663,7 @@ function opengui()
 ---[[
 	if DOAUTOGUI==nil then DOAUTOGUI = true end
 	local up_time = 0.1
+--[=[
 	-- first SDefAutoGuis
 	for i,ag in ipairs(SDefAutoGuis) do
 		--prtable("update for",ag.insert.name,ag.insert.params)
@@ -676,11 +677,16 @@ function opengui()
 			ag.Sgui.update(up_time,ag.group,ag.node)
 		end
 	end
+
 	-- then players
 	local auto_nodes = {}
+	local nodes_group = {}
 	for i,ctl in ipairs(GUIControls) do
+		--prtable(ctl)
 		if ctl.autogui then
-			assert(ctl.autogui.node)
+			--prtable(ctl.autogui)
+			assert(ctl.autogui.node and ctl.autogui.group)
+			nodes_group[ctl.autogui.node] = ctl.autogui.group
 			auto_nodes[ctl.autogui.node] = auto_nodes[ctl.autogui.node] or {}
 			auto_nodes[ctl.autogui.node][ctl.autogui.param] = ctl
 		end
@@ -691,14 +697,79 @@ function opengui()
 		return function(syn)
 			for k,ctl in pairs(params) do
 				--print(syn.name,k,ctl.autogui.name,syn.mapped[k], syn.params[k] )
-				ctl:val(syn.mapped[k] or syn.params[k], false )
+				local val = syn.mapped[k] or syn.params[k]
+				if val then
+					ctl:val(syn.mapped[k] or syn.params[k], false )
+				else
+					prerror(k,"param not found in",syn.name)
+				end
 			end
 		end
 	end
 	
 	local function update_controls()
 		for node,params in pairs(auto_nodes) do
-			Q.querySynthValues(node,get_ctl(params))
+			Q.querySynthValues(node,get_ctl(params),nodes_group[node])
+		end
+		if DOAUTOGUI then
+			QueueAction(up_time,{update_controls})
+		end
+	end
+	if DOAUTOGUI then
+	QueueAction(up_time,{update_controls})
+	end
+	--prtable("guiPanelTable2",gui.guiPanelTable)
+--]=]
+
+	-- first players
+
+	local grouped_nodes = {}
+	for i,ctl in ipairs(GUIControls) do
+		--prtable(ctl)
+		if ctl.autogui then
+			--prtable(ctl.autogui)
+			assert(ctl.autogui.node and ctl.autogui.group)
+			grouped_nodes[ctl.autogui.group] = grouped_nodes[ctl.autogui.group] or {}
+			local auto = grouped_nodes[ctl.autogui.group]
+			auto[ctl.autogui.node] = auto[ctl.autogui.node] or {}
+			auto[ctl.autogui.node][ctl.autogui.param] = ctl
+		end
+	end
+	
+	-- then SDefAutoGuis
+	for i,ag in ipairs(SDefAutoGuis) do
+		grouped_nodes[ag.group] = grouped_nodes[ag.group] or {}
+		local auto = grouped_nodes[ag.group]
+		auto[ag.node] = ag.Sgui.update_action()
+	end
+	
+	local Q = require"sc.queryTree"
+
+	local function action(syn, node, group)
+		local params = grouped_nodes[group][node]
+		if type(params)=="function" then --SDefAutoGuis
+			--prerror("SDefAutoGuis",syn.name)
+			params(syn)
+		else
+			for k,ctl in pairs(params) do
+				--print(syn.name,k,ctl.autogui.name,syn.mapped[k], syn.params[k] )
+				local val = syn.mapped[k] or syn.params[k]
+				if val then
+					ctl:val(syn.mapped[k] or syn.params[k], false )
+				else
+					prerror(k,"param not found in",syn.name)
+				end
+			end
+		end
+	end
+	
+	local function update_controls()
+		for group,autonodes in pairs(grouped_nodes) do
+			local nodes = {}
+			for node,params in pairs(autonodes) do
+				table.insert(nodes,node)
+			end
+			Q.queryGroupedSynthValues(nodes,action,group)
 		end
 		if DOAUTOGUI then
 			QueueAction(up_time,{update_controls})

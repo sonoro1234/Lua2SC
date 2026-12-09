@@ -313,6 +313,7 @@ function LocalIn.kr(numChannels,default)
 	for i=1,numChannels do
 		alldefaults[i] = WrapAtUG(default,i)
 	end
+	_BUILDSYNTHDEF.localControlBusChannels = math.max(_BUILDSYNTHDEF.localControlBusChannels, numChannels)
 	return LocalIn:MultiNew{1,numChannels,unpack(alldefaults)}
 end
 function LocalIn.ar(numChannels,default)
@@ -321,15 +322,18 @@ function LocalIn.ar(numChannels,default)
 	for i=1,numChannels do
 		alldefaults[i] = WrapAtUG(default,i)
 	end
+	_BUILDSYNTHDEF.localAudioBusChannels = math.max(_BUILDSYNTHDEF.localAudioBusChannels, numChannels)
 	return LocalIn:MultiNew{2,numChannels,unpack(alldefaults)}
 end
 -- dont work with assign because first arg can be a table
 LocalOut = nil
 LocalOut=Out:new{name='LocalOut'}
 function LocalOut.ar(channels)
+	_BUILDSYNTHDEF.localAudioBusChannels = math.max(_BUILDSYNTHDEF.localAudioBusChannels, #channels)
 	return LocalOut:donew(2,channels)
 end
 function LocalOut.kr(channels)
+	_BUILDSYNTHDEF.localControlBusChannels = math.max(_BUILDSYNTHDEF.localControlBusChannels, #channels)
 	return LocalOut:donew(1,channels)
 end
 
@@ -396,7 +400,7 @@ function LocalBuf.create(samp,chan)
 	return LocalBuf:MultiNew{0,chan,samp}
 end
 function LocalBuf:init(a,b)
-	--prtable{...}
+	if SYNTHdef_version < 3 then
 		local maxLocalBufs = _BUILDSYNTHDEF.maxLocalBufs;
 		if maxLocalBufs==nil then
 			maxLocalBufs = MaxLocalBufs.ir();
@@ -404,7 +408,15 @@ function LocalBuf:init(a,b)
 		end
 		maxLocalBufs:increment();
 		self.inputs={a,b,maxLocalBufs}
-		return self
+	else
+		--local bufnum = _BUILDSYNTHDEF.allocateLocalBuffer;
+		local bufnum = _BUILDSYNTHDEF.numLocalBufs
+		_BUILDSYNTHDEF.numLocalBufs = bufnum + 1
+		self.inputs={bufnum, a,b}
+		--self.inputs={ a,b,bufnum}
+		--self.inputs={a,bufnum,b}
+	end
+	return self
 end
 function LocalBuf:clear()
 	ClearBuf(self)

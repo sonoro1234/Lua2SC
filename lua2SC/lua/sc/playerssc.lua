@@ -222,7 +222,7 @@ function scEventPlayer:playOneEvent(lista,beatTime, beatLen)
 			self:sendToRegisteredControls()
 		end
 	end
-	
+	-- dofree = true
 	if self.dontfree==false then
 		local off = {"/n_set",{self.node,"gate",{"float",0}}}
 		scheduleOscEvent(off,beatTime + beatLen)
@@ -555,7 +555,7 @@ function OscEventPlayer:Send(fx,lev)
 	lev =lev or 0
 	self.envios = self.envios or {}
 	local node=GetNode() --lo coloca en la tail
-	table.insert(self.envios,{node=node,level=lev})
+	table.insert(self.envios,{node=node,level=lev,group=self.group})
 	local msg ={"/s_new", {"envio", node, 1, self.group,"busin",{"int32",self.channel.busin},"busout",{"int32",fx.channel.busin},"level",{"float",lev}}}
 	sendBundle(msg)--,lanes.now_secs())
 	return node

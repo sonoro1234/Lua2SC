@@ -178,6 +178,9 @@ function readSCSynthStream(inp)
 		res.resampling.block_size_index = str2int(inp:read(4)) + 1
 		res.resampling.factor = str2float32(inp:read(4))
 		res.resampling.factor_index = str2int(inp:read(4)) + 1
+		res.numLocalBufs = str2int(inp:read(4))
+		res.localAudioBusChannels = str2int(inp:read(4))
+		res.localControlBusChannels = str2int(inp:read(4))
 		local endpos = inp:seek()
 		assert(endpos-inipos==res.size)
 	end

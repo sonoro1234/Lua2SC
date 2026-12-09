@@ -169,6 +169,7 @@ function EPinstGUI(player,parent)
 	--]]
 	--return mergeTable(player.lista.stlist,bb)
 	--return player:MergeBind(bb)
+	return igui
 end
 
 function InstrumentsGUI(synname,chooser,parent,params,notified)

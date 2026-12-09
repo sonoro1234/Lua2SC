@@ -5,7 +5,9 @@ function OSCFunc.newfilter(path,template,func,runonce,block,alt_linda)
 	template = template or "ALL"
 	local handleOSCFuncLinda = alt_linda or OSCFuncLinda
 	OSCFunc.filters[path] = OSCFunc.filters[path] or {} 
-	OSCFunc.filters[path][#OSCFunc.filters[path]+1] ={template=template,func=func,runonce=runonce}
+	local now
+	if runonce then now = lanes.now_secs() end
+	OSCFunc.filters[path][#OSCFunc.filters[path]+1] ={template=template,func=func,runonce=runonce,now=now}
 	if block then -- TODO: it is too slow, may be having a dedicated linda for that ...
 		local tmplinda = lanes.linda()
 		udpsclinda:send("addFilter",{path,handleOSCFuncLinda,tmplinda})
@@ -110,6 +112,16 @@ end
 
 function OSCFunc.show_filters()
 	prtable(OSCFunc.filters)
+end
+function OSCFunc.show_hanged(lapse)
+	local now = lanes.now_secs()
+	for path,filter_path in pairs(OSCFunc.filters) do
+		for i,filter in ipairs(filter_path) do
+			if filter.runonce and (now-filter.now)>lapse then
+				prerror("hanged?",path,filter.template,now-filter.now)
+			end
+		end
+	end
 end
 function OSCFunc.trace(doit,status,traceOscfunc)
 	udpsclinda:send("trace",{doit,status,traceOscfunc})

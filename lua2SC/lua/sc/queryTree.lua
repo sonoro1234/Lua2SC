@@ -300,4 +300,65 @@ function Q.querySynthValues(node, action2, group)
 	return true
 end
 
+function Q.queryGroupedSynthValues(nodes, action2, group)
+
+	local function action_tree(QQ)
+		for _,node in ipairs(nodes) do
+			local syn = QQ.S[node]
+			if not syn then
+				prerror(node,group,"not found in querySynthValues")
+				return
+			end
+			local mapped, mapped_inv = {},{}
+			for i,v in ipairs(syn.args) do
+				local param = v[1]
+				local value = v[2]
+				if type(value)=="string" then
+					value = tonumber(value:sub(2))
+					mapped[param] = value
+					mapped_inv[value] = param
+				end
+			end
+			syn.mapped = mapped
+			if next(mapped) then
+				local qbuses = {}
+				local template = {}
+				for k,v in pairs(mapped) do
+					qbuses[#qbuses+1] = v
+					template[v] = true
+				end
+				local function tempf(data)
+					for i=1,#data,2 do
+						if template[data[i]] then return true end
+					end
+					return false
+				end
+	
+				OSCFunc.newfilter("/c_set",qbuses[1],function(msg) 
+							local i=1
+							local data = msg[2]
+							while true do
+								local bus = data[i]
+								local value = data[i+1]
+								if bus then
+									local param = mapped_inv[bus]
+									syn.mapped[param] = value
+								else
+									break
+								end
+								i = i + 2
+							end
+							action2(syn, node, group)
+						end, true)
+				ThreadServerSend{"/c_get",qbuses}
+			else
+				action2(syn,node,group)
+			end
+		end
+	end
+
+	Q.getTree(group, true, action_tree)
+
+	return true
+end
 return Q

@@ -149,8 +149,8 @@ function openSynthdefGuiB(synthfile,panelC,params,notified,dontusedefaults,usete
 				
 				local textcontrol = {panel=panel,value=defval,type=GUITypes.text}
 				local newcontrol 
-				if v=="bypass" then
-					newcontrol = {panel=panel,value=0,typex="toggle",label=v}
+				if v=="bypass" or v:match("^tog_") then
+					newcontrol = {panel=panel,value=0,typex="toggle",labelNO=v,name=v}
 					newcontrol.FormatLabel=function(val) return v end
 				else
 					newcontrol = {panel=panel,value=defval,min=minval ,max=maxval,typex=gui.default_control,name=v,label=0} --vslider
@@ -357,14 +357,25 @@ function openSynthdefGuiB(synthfile,panelC,params,notified,dontusedefaults,usete
 		QueueAction(time,{function() ThreadServerSend{'/g_queryTree', {nodeID, 1 }} end})
 	end
 	
+	function parameterCtl.update_action()
+		return function(syn)
+			for k,ctl in pairs(parcontrols) do
+				ctl:val(syn.mapped[k] or syn.params[k],false )
+			end
+		end
+	end
+	
 	function parameterCtl.update(time, groupnodeID, synnodeID)
 		local Q = require"sc.queryTree"
 		time = time or 0.5
-
+		prerror("use update action combined with other update actions instead of update")
+		error"don use it"
 		local function update_controls()
 			local function action2(syn)
 				for k,ctl in pairs(parcontrols) do
-					--print(syn.name,k,ctl.autogui.name,syn.mapped[k], syn.params[k] )
+					--if ctl.typex=="vslider"then
+					   --print(syn.name,k,syn.mapped[k], syn.params[k] )
+					--end
 					ctl:val(syn.mapped[k] or syn.params[k],false )
 				end
 				if DOAUTOGUI then

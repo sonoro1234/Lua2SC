@@ -2,7 +2,8 @@
 --require "sc.synthdefsc"
 sintes={}
 --require "synthdefSCGUI"
----------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------
+--[[
 Membrane=SynthDef("Membrane",{out=0,tension=0.05,loss=0.99999,amp=1},function()
 		--local e=EnvGen.ar(Env.perc(0.005, 0.1),1) * PinkNoise.ar(0.4);
 		local e2 = EnvGen.kr(Env.perc(0.0, 1, amp, -4),nil,nil,nil,nil,2); 
@@ -12,7 +13,7 @@ Membrane=SynthDef("Membrane",{out=0,tension=0.05,loss=0.99999,amp=1},function()
 		Out.ar(out,s)	
 	end)
 sintes[#sintes+1]=Membrane	
-
+--]]
 drone=SynthDef("drone",{out=0,freq=200,amp=0.1,gate=1},function()
 	local e2 = EnvGen.kr(Env.asr(0.0005, amp, 1, -4),gate,nil,nil,nil,2);
 	Out.ar(out,e2*RLPF.ar(LFPulse.ar({freq,freq*1.5}, 0.15),SinOsc.kr(0.1, 0, 20, 84):midicps(), 0.1,amp));
@@ -602,18 +603,20 @@ normalizer=SynthDef("Normalizer", {busin=0, busout=0,thresh=-10,dur=0.01,bypass=
 end);    
 sintes[#sintes+1]=normalizer
 
-compander=SynthDef("Compander", {busin=0, busout=0,thresh=-10,slopeBelow=1,slopeAbove=0.25,clampTime=0.01,relaxTime=0.1,bypass=0,postGain=1},function()
+compander=SynthDef("Compander", {busin=0, busout=0,thresh=-10,slopeBelow=1,slopeAbove=0.25,clampTime=0.01,relaxTime=0.1,bypass=0,postGain=1,tog_mask = 1},function()
 	local input, effect; 
 	input=In.ar(busin,2);
 	thresh=thresh:dbamp()
 	thresh=thresh:max(0.00001)
+	local tt = thresh:min(1)
+	local gain =  Select.kr(tog_mask,{postGain/(tt*slopeBelow + (1-tt)*slopeAbove),postGain})
 	effect= Compander.ar(input, input,
         thresh,
         slopeBelow,
         slopeAbove,
         clampTime,
-        relaxTime
-		,postGain/(thresh + ((1-thresh)*slopeAbove))
+        relaxTime,
+		gain
     );
 	--ReplaceOut.ar(busout,effect)
 	ReplaceOut.ar(busout,Select.ar(bypass,{effect,input}))

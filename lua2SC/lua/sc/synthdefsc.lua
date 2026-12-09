@@ -1170,6 +1170,9 @@ function SynthDef(name,parametersDef,graphfunc)
 	_BUILDSYNTHDEF.name=name
 	_BUILDSYNTHDEF.parameters = {}
 	_BUILDSYNTHDEF.paramnames = {}
+	_BUILDSYNTHDEF.numLocalBufs = 0
+	_BUILDSYNTHDEF.localAudioBusChannels = 0
+	_BUILDSYNTHDEF.localControlBusChannels = 0
 	local parameters={}
 	local paramnames={}
 	local t_parameters={}
@@ -1423,14 +1426,14 @@ end
 function SYNTHDef:writeDefFile(version)
 
 	if not self.compiledStr then self:makeDefStr(version) end
-	local fout = assert(io.open(SynthDefs_path..self.name..".scsyndef", "wb"),"cannot open "..SynthDefs_path..self.name..".scsyndef")
+	local fout = assert(io.open(SynthDefs_path..self.name..".scsyndef", "wb"),"cannot open "..SynthDefs_path..self.name..".scsyndef\nIs there any "..SynthDefs_path.."folder?")
 	fout:write(self.compiledStr)
 	fout:close()
 	self.saved_path = SynthDefs_path..self.name..".scsyndef"
 	return self
 end
 function SYNTHDef:makeDefStr(version)
-	if server_version.major==3 and server_version.minor>=15 then version=version or 3 else version = version or 2 end
+	version=version or SYNTHdef_version
 
 	local lens
 	if version == 1 then lens = 2 
@@ -1536,6 +1539,9 @@ function SYNTHDef:makeDefStr(version)
 			table.insert(tout,float2str(1))
 			table.insert(tout,int2str(0,4))
 		end
+		table.insert(tout,int2str(self.numLocalBufs,4))
+		table.insert(tout,int2str(self.localAudioBusChannels,4))
+		table.insert(tout,int2str(self.localControlBusChannels,4))
 		-- calc size
 		local sss = table.concat(tout)
 		local size = #sss - startPos
