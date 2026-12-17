@@ -63,6 +63,7 @@ end
 
 function SCCOMMLOOP:quit()
 	idlelinda:set("statusSC") --delete
+	idlelinda:set("rtMemoryStatus") --delete
 	self:send(toOSC({"/quit",{}}))
 end
 

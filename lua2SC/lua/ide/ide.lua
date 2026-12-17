@@ -1233,7 +1233,7 @@ function AppIDLE(event)
 				--collectgarbage()
                 --print("collectgarbage",collectgarbage"count")
 			end
-			local key,val=idlelinda:receive(0,"Metro","DoDir","_FileSelector","TextToClipBoard","prout","proutSC","debugger","QueueAction","statusSC","/status.reply","OSCReceive","_midiEventCb","wxeval" ) 
+			local key,val=idlelinda:receive(0,"Metro","DoDir","_FileSelector","TextToClipBoard","prout","proutSC","debugger","QueueAction","statusSC","/status.reply","rtMemoryStatus","/rtMemoryStatus.reply","OSCReceive","_midiEventCb","wxeval" ) 
 			if val then
 				--print("idlelinda receive ",key,val)
 				if key=="prout" then
@@ -1269,10 +1269,14 @@ function AppIDLE(event)
 				elseif key=="statusSC" then 
 					--thread_print("timerstatus")
 					IDESCSERVER:status()
-				
 				elseif key=="/status.reply" then 
 					toppanel:printStatus(val)
 					lanes.timer(idlelinda,"statusSC",1,0)
+				elseif key=="rtMemoryStatus" then 
+					IDESCSERVER:mem_status()
+				elseif key=="/rtMemoryStatus.reply" then 
+					toppanel:print_mem_status(val)
+					lanes.timer(idlelinda,"rtMemoryStatus",1,0)
 				elseif key=="OSCReceive" then 
 					OSCFunc.handleOSCReceive(val)
 				elseif key=="QueueAction" then

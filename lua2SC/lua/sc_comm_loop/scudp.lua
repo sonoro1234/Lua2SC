@@ -132,6 +132,7 @@ local function ReceiveUDPLoop(tcppars,numsccomm)
 			--listenudp:send(toOSC({"/notify",{1}}))
 			notify_and_done(1)
 			lanes.timer(idlelinda,"statusSC",1,0)
+			lanes.timer(idlelinda,"rtMemoryStatus",1,0)
 			break 
 		end
         print("SCUDP waiting for server")
@@ -166,6 +167,8 @@ local function ReceiveUDPLoop(tcppars,numsccomm)
 				scriptguilinda:send("/vumeter",msg[2])
 			elseif msg[1]=="/status.reply" then
 				idlelinda:send("/status.reply",msg[2])
+			elseif msg[1]=="/rtMemoryStatus.reply" then
+				idlelinda:send("/rtMemoryStatus.reply",msg[2])
 			elseif msg[1] == "/fail" then
 				scriptlinda:send("OSCReceive",msg)
 			elseif Filters[msg[1]] then

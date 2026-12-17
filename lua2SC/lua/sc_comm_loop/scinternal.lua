@@ -138,6 +138,8 @@ function lanebody(linda)
 			scriptguilinda:send("/vumeter",msg[2])
 		elseif msg[1]=="/status.reply" then
 			idlelinda:send("/status.reply",msg[2])
+		elseif msg[1]=="/rtMemoryStatus.reply" then
+			idlelinda:send("/rtMemoryStatus.reply",msg[2])
 		elseif msg[1] == "/fail" then
 			scriptlinda:send("OSCReceive",msg)
 		elseif Filters[msg[1]] then

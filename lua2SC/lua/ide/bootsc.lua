@@ -38,10 +38,12 @@ function InitSCMenu()
                 --udpsclinda:send("Detect",1)
 				--IDESCSERVER:sync()
 				lanes.timer(idlelinda,"statusSC",1,0)
+				lanes.timer(idlelinda,"rtMemoryStatus",1,0)
 			else
-				--while idlelinda:receive(0,"statusSC") do end
                 idlelinda:set("statusSC")
 				lanes.timer(idlelinda,"statusSC")
+				idlelinda:set("rtMemoryStatus")
+				lanes.timer(idlelinda,"rtMemoryStatus")
 				--idlelinda:receive(0,"statusSC")
 			end
 		end)
@@ -213,9 +215,9 @@ function BootSC()
 	local cmd=[["]]..this_file_settings.SCpath..[["]]..systemclock_option..(use_tcp and [[ -t ]] or [[ -u ]])..this_file_settings.SC_UDP_PORT..[[ -o ]]..this_file_settings.SC_NOUTS..[[ -i ]]..this_file_settings.SC_NINS..
 	(tonumber(this_file_settings.SC_BUFFER_SIZE)>0 and (" -Z "..this_file_settings.SC_BUFFER_SIZE) or "")..
 	[[ -S ]]..this_file_settings.SC_SAMPLERATE..audio_dev_option..plugpath..numcores_option..
-	[[ -m 65536]]
+	[[ -m 65536]]..
 	--[[ -m 4096]]
-	..[[ 2>&1]]
+	[[ 2>&1]]
 	if jit.os == "Windows" then cmd = [["]]..cmd..[["]] end
 	print(cmd)
 	local function sc_print(...)

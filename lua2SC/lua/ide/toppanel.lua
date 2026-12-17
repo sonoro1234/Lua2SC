@@ -19,27 +19,31 @@ function CreateTopPanel()
 	toppanel.SCStatusText = SCStatusText
 	SCStatusText:Wrap(-1)
 	SCStatusText2:Wrap(-1)
+	toppanel.mem_status = wx.wxStaticText(panel, wx.wxID_ANY,"mem_status",wx.wxDefaultPosition, wx.wxDefaultSize,wx.wxBORDER_NONE)
 	--local w,h = panel:GetTextExtent("0.00-AvgCPU\t0.00-PeakCPU")
 	--local w,h = SCStatusText:GetTextExtent("000 Groups.\t000 SynthDefs.")
 	--local size = SCStatusText:GetSizeFromTextSize(w,h)
 	--SCStatusText:SetSize(w+20,h*4)
 	toppanel.posSlider:SetFont(wx.wxSMALL_FONT)
 	
-	
+	--local butandmemstatussizer = wx.wxBoxSizer( wx.wxVERTICAL )
 	local buttonSizer = wx.wxBoxSizer( wx.wxHORIZONTAL )
 	buttonSizer:Add( toppanel.playButton, 0, wx.wxALIGN_CENTER+wx.wxALL, 3 )
 	buttonSizer:Add( toppanel.tempoCtrl, 0, wx.wxALIGN_CENTER+wx.wxALL, 3 )
-	buttonSizer:Add( toppanel.posSlider, 1, wx.wxALL, 0 )
+	buttonSizer:Add( toppanel.posSlider, 1, wx.wxALL, 3 )
 	buttonSizer:Add( toppanel.timeStText, 0, wx.wxALIGN_CENTER+wx.wxALL, 3 )
 	
+	buttonSizer:Add( toppanel.mem_status, 0, wx.wxALIGN_CENTER+wx.wxALL, 3 )
+	--butandmemstatussizer:Add(buttonSizer, 1,  wx.wxALL, 1 )
+	--butandmemstatussizer:Add(toppanel.mem_status, 1,  wx.wxALL, 1 )
 	--local mainSizer = wx.wxBoxSizer(wx.wxVERTICAL)
 	local panelSizer = wx.wxBoxSizer(wx.wxHORIZONTAL)
 	
-	--panelSizer:Add( buttonSizer, 1, wx.wxGROW + wx.wxALL, 0 )
-	--panelSizer:Add( SCStatusText, 0, wx.wxFIXED_MINSIZE +wx.wxALIGN_CENTER+wx.wxALL, 0 )
-	panelSizer:Add( buttonSizer, 1,  wx.wxALL, 0 )
-	panelSizer:Add( SCStatusText, 0, wx.wxFIXED_MINSIZE, 0 )
-	panelSizer:Add( SCStatusText2, 0, wx.wxFIXED_MINSIZE, 0 )
+
+	--panelSizer:Add( butandmemstatussizer, 1,  wx.wxALL, 1 )
+	panelSizer:Add( buttonSizer, 1,  wx.wxALL, 1 )
+	panelSizer:Add( SCStatusText, 0, wx.wxFIXED_MINSIZE, 1 )
+	panelSizer:Add( SCStatusText2, 0, wx.wxFIXED_MINSIZE, 1 )
 	
 	--mainSizer:Add( buttonSizer, 0, wx.wxGROW+wx.wxALIGN_CENTER+wx.wxALL, 0 )
 	panel:SetSizer(panelSizer)
@@ -117,6 +121,20 @@ function CreateTopPanel()
 		--SCStatusText2:SetMinSize(wx.wxSize(200,h))
 		SCStatusText2:SetMinSize(SCStatusText2:ClientToWindowSize(wx.wxSize(w+f,h)))
 		panelSizer:Layout()
+	end
+	local floor = math.floor
+	local format = string.format
+	--thousand puntuation
+	local function thousands(n)
+		n = tonumber(n) -- in case uint64_t
+		local a = floor(n/1000)
+		local b = n - a*1000
+		if a==0 then return tostring(b) end
+		return thousands(a).."."..format("%03d",b)
+	end
+	function toppanel:print_mem_status(msg)
+		local str = thousands(msg[1]).."bytes"
+		toppanel.mem_status:SetLabel(str)
 	end
 	function toppanel:set_transport(val)
 		if not self.tempoCtrlChanging then

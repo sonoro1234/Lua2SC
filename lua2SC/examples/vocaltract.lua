@@ -1,7 +1,7 @@
 -- DOAUTOGUI = false
 -- OSCFunc.trace(false,false,false)
 -- local Tract = require"num.vocaltractB"(32,false,true)
-local Tract = require"num.ParametricTractC"(24,17)
+local Tract = require"num.ParametricTractC"(32,17)
 -- local Tract = require"num.tract"(26)
 
 local sclua = require "sclua.Server"

@@ -30,6 +30,9 @@ end
 function M:status()
 	self:send(toOSC({"/status",{1}}))
 end
+function M:mem_status()
+	self:send(toOSC({"/rtMemoryStatus",{1}}))
+end
 function M:sync(id)
 	self:send(toOSC({"/sync",{id or 1}}))
 end
