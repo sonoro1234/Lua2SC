@@ -4,7 +4,7 @@
 	local ID_BOOTSC_internal       = NewID()
 	local ID_QUITSC       = NewID()
 	local ID_AUTODETECTSC       = NewID()
-	
+	local ID_SETTINGS              = NewID()
 local SCProcess
 function InitSCMenu()
 
@@ -15,8 +15,10 @@ function InitSCMenu()
 		{ ID_BOOTSC_internal,              "Boot SC internal",               "Boots SC internal" },
 		{ ID_QUITSC,              "Quit SC",               "Quits SC" },
 		{ ID_AUTODETECTSC,              "Autodetect SC",               "Autodetect SC", wx.wxITEM_CHECK  },
+		{ }, { ID_SETTINGS,    "Settings", "Set running options." }
         }
 	menuBar:Append(SCMenu, "&Supercollider")
+	frame:Connect(ID_SETTINGS, wx.wxEVT_COMMAND_MENU_SELECTED,function(event) Settings:Create(frame).window:Show() end)
 	frame:Connect(ID_DUMPTREE,  wx.wxEVT_COMMAND_MENU_SELECTED,
 		function(event) 
 			--linda:send("dumpTree",1)

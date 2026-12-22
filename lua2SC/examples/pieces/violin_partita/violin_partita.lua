@@ -120,7 +120,7 @@ function alldegrees()
 end
 
 ---------this gives duration of bowing phases
-local durab = 0.4
+local durab = 0
 local function durabow() 
 	return {0,0.5*(1 - durab),durab,0.5*(1 - durab)}
 	--return {0,0.5*(1 - durab),0.5,0}
@@ -129,7 +129,7 @@ local function durabowini()
 	return {0,(1 - durab),durab,0}
 end
 -- slider for changing durabow and durabowini parameter
-sl = Slider("durav",0,1,0,function(val) durab= val end)
+sl = Slider("durav",0,1,0,function(val) durab= val; print("durab",durab) end)
 
 -- the player
 violin = OscEP{inst="bowed",sends={db2amp(-6)},channel={level=db2amp(0),pan=0.2},poly=nil}
@@ -160,7 +160,8 @@ patini = PS{
 	force = LS(TA():series(18,1,0.1)),
 	degree = LS{1,2,1,3,4,2,1,LSS{5-7,5},REST}:rep(2) + 7*5,
 	pos = brownSt(0.12,0.2,0.02),
-	dur = LOOP{2,1,1,1,1,3,1,3,0.5}*4
+	dur = LOOP{2,1,1,1,1,3,1,3,0.5}*4,
+	vibdeph = LS(TA():series(18,1,0.5))
 }
 
 violin:Bind(LS{patini,DONOP(3),SETEv("arp"),pat1,patini})

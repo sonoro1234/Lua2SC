@@ -5,6 +5,8 @@ Settings={
 	ID_SAVE_BUTTON=NewID(),
 	ID_RESET_MIDI_BUTTON=NewID(),
 	ID_SC_BUTTON=NewID(),
+	ID_SCBASE_BUTTON=NewID(),
+	ID_SCBASEAPPLY_BUTTON=NewID(),
 	ID_LILY_BUTTON=NewID(),
 	ID_SYNTHPATH_BUTTON=NewID(),
 	ID_PLUGINS_BUTTON=NewID(),
@@ -27,12 +29,13 @@ function Settings:ConfigRestore(config)
 		midiin[v.name]=self.options.midiin[v.name]
 	end
 	self.options.midiin=midiin
+	prtable("self.options",self.options)
 end
 function Settings:FindSC(event)
 	local exepath
 	local filepat = is_windows and "Exe files (*.exe)|*.exe|All files (*)|*" or "All files (*)|*"
     local fileDialog = wx.wxFileDialog(frame, "Find scsynth",
-                                       "",
+                                       wx.wxFileName.SplitPath(self.options.SCpath),
 									   self.options.SCpath or "",
                                        filepat,
                                        wx.wxFD_OPEN + wx.wxFD_FILE_MUST_EXIST)
@@ -56,10 +59,10 @@ function Settings:FindLILY(event)
 	fileDialog:Destroy()
 	return exepath
 end
-function Settings:FindSynthPath(event)
+function Settings:FindSynthPath(txt,base)
 	local path
-    local fileDialog = wx.wxDirDialog(frame, "Find synthdefs directory",
-                                       Settings.options.SC_SYNTHDEF_PATH,
+    local fileDialog = wx.wxDirDialog(frame, txt ,
+                                       base,
                                         wx.wxDD_DIR_MUST_EXIST)
     if fileDialog:ShowModal() == wx.wxID_OK then
        path=fileDialog:GetPath()
@@ -116,6 +119,13 @@ function Settings:Create(parent)
 	grid_sizer:Add(wx.wxStaticText(this, wx.wxID_ANY,"Audio Device:"),wx.wxGBPosition(row,0))
 	local Au_Dev_TC = wx.wxTextCtrl(this, wx.wxID_ANY,tostring(self.options.SC_AUDIO_DEVICE),wx.wxDefaultPosition)
 	grid_sizer:Add(Au_Dev_TC,wx.wxGBPosition(row,1), wx.wxGBSpan(1,1), wx.wxEXPAND)
+	row = row + 1
+	
+	grid_sizer:Add(wx.wxStaticText(this, wx.wxID_ANY,"Sc basepath:"),wx.wxGBPosition(row,0))
+	local baseTC = wx.wxTextCtrl(this, wx.wxID_ANY,self.options.basepath or "")
+	grid_sizer:Add(baseTC, wx.wxGBPosition(row,1), wx.wxGBSpan(1,1), wx.wxEXPAND)
+	grid_sizer:Add(wx.wxButton( this, self.ID_SCBASE_BUTTON, "Browse"), wx.wxGBPosition(row,2))
+	grid_sizer:Add(wx.wxButton( this, self.ID_SCBASEAPPLY_BUTTON, "Apply"), wx.wxGBPosition(row,3))
 	row = row + 1
 	
 	grid_sizer:Add(wx.wxStaticText(this, wx.wxID_ANY,"Sc synthdefs path:"),wx.wxGBPosition(row,0))
@@ -204,15 +214,46 @@ function Settings:Create(parent)
 		end)
 	this:Connect(self.ID_SYNTHPATH_BUTTON, wx.wxEVT_COMMAND_BUTTON_CLICKED,
 		function(event)
-			local path=self:FindSynthPath()
+			local path=self:FindSynthPath("Find synthdef path",Settings.options.SC_SYNTHDEF_PATH)
 			if path then
 				if string.sub(path,-1)~=path_sep then path=path..path_sep end 
 				synthTC:SetValue(path)
 			end
 		end)
+	local function set_base(TC,option,oldbase,newbase)
+	
+		--local orig = TC:GetValue()
+		local orig = Settings.options[option]
+		orig = orig:gsub(oldbase,newbase)
+		TC:SetValue(orig)
+	end
+	this:Connect(self.ID_SCBASEAPPLY_BUTTON, wx.wxEVT_COMMAND_BUTTON_CLICKED,
+		function(event)
+			local oldbase = Settings.options.basepath
+			local newbase = baseTC:GetValue(path)
+			
+			-- modify TCs
+			set_base(synthTC,"SC_SYNTHDEF_PATH",oldbase,newbase)
+			set_base(scTC,"SCpath",oldbase,newbase)
+			for i=0,pluginTC:GetCount()-1 do
+				local orig = Settings.options.SC_PLUGIN_PATH[i+1]
+				--local orig = pluginTC:GetString(i)
+				orig = orig:gsub(oldbase,newbase)
+				pluginTC:SetString(i,orig)
+			end
+		end)
+	this:Connect(self.ID_SCBASE_BUTTON, wx.wxEVT_COMMAND_BUTTON_CLICKED,
+		function(event)
+			local oldbase = Settings.options.basepath
+			local path=self:FindSynthPath("Find basepath",Settings.options.basepath)
+			if path then
+				if string.sub(path,-1)~=path_sep then path=path..path_sep end 
+				baseTC:SetValue(path)
+			end
+		end)
 	this:Connect(self.ID_PLUGINS_BUTTON, wx.wxEVT_COMMAND_BUTTON_CLICKED,
 		function(event)
-			local path=self:FindSynthPath()
+			local path=self:FindSynthPath("Find plugins",Settings.options.basepath)
 			if path then
 				--if string.sub(path,-1)~="\\" then path=path.."\\" end 
 				pluginTC:Append(path)
@@ -280,6 +321,7 @@ function Settings:Create(parent)
 		function(event)
 			GetMidiOptions(self)
 			self.options.SCpath=scTC:GetValue()
+			self.options.basepath=baseTC:GetValue()
 			self.options.LILYpath=strip(lilyTC:GetValue())
 			self.options.SC_SYNTHDEF_PATH=synthTC:GetValue()
 			

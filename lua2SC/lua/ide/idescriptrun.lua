@@ -15,7 +15,6 @@
 	local ID_CANCELRUN       = NewID()
 	local ID_KILLRUN       = NewID()
 	local ID_CLEAROUTPUT      = NewID()
-	local ID_SETTINGS              = NewID()
 	local ID_SHOWLANES              = NewID()
 	local ID_NOPLAYERS              = NewID()
 -- Create the Debug menu and attach the callback functions
@@ -42,7 +41,6 @@ function InitRunMenu()
 		{ ID_SHOWLANES,              "&Dump lanes",               "Dump lanes" },
         { },
         { ID_CLEAROUTPUT,"C&lear Output Window","Clear the output window before compiling or debugging", wx.wxITEM_CHECK },
-        { }, { ID_SETTINGS,    "Settings", "Set running options." }
         }
 	function EnableDebugCommands(flag,flagbreak)
 		if flagbreak == nil then flagbreak = not flag end
@@ -215,7 +213,6 @@ function InitRunMenu()
 					scriptlinda:send("execstr",strcode)
 				end
 			end)
-	frame:Connect(ID_SETTINGS, wx.wxEVT_COMMAND_MENU_SELECTED,function(event) Settings:Create(frame).window:Show() end)
 	frame:Connect(ID_NOPLAYERS, wx.wxEVT_COMMAND_MENU_SELECTED, function(event) 
 				if (menuBar:IsChecked(ID_NOPLAYERS)) then
 					--toppanel:Hide()
