@@ -8,7 +8,7 @@ SynthDef("KarplusMiniArp",{freq=440,amp = 1,decay = 10,pan=0,coef=0.9 ,coef2=Ref
 	CheckBadValues.ar(signal,9)
 	--signal = Karplus.ar(signal, 1, freqreciprocal, freqreciprocal, 9, 0,{-coefi},{1-coefi})
 	--signal = Pluck.ar(signal, 1, freqreciprocal, freqreciprocal, 9, coefi)
-	signal = DWGPluckedStiff.ar(freq, amp, 1, nil,nil,300, signal)*0.2
+	signal = DWGPluckedStiff.ar(freq, amp, 1, nil,nil,300, signal,nil,4)*0.2
 	CheckBadValues.ar(signal,10)
 	signal = Sanitize.ar(signal,0) -- cant repair Karplus so...
 	signal=LeakDC.ar(signal)

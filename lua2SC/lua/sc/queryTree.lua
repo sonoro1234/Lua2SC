@@ -189,28 +189,6 @@ function Q.querySynths(nodes)
 	ThreadServerSend{'/n_query', nodes2}
 end
 
-function Q.querySynthBlock(node)
-	if not node then return false end
-	local info 
-	function action(v)
-			print("action",v, node)
-			--prtable("ninfo",v) 
-			local data = v[2]
-			assert(data[5]==0,"querySynths called with group")
-			local group = data[2]
-			local QQ = Q.getTree(group, true)
-			local syn = QQ.S[node]
-			info = syn
-			print("action done",node)
-		end
-	local tmplinda = lanes.linda()
-	OSCFunc.newfilter("/n_info",node,action,true,true,tmplinda)
-	ThreadServerSend{'/n_query', {node}}
-	local key,val = tmplinda:receive("OSCReceive") -- wait
-	OSCFunc.handleOSCReceive(val) -- clean responder and print
-	print("return info",node,info)
-	return info
-end
 
 function Q.querySynth(node, action2)
 	if not node then return false end

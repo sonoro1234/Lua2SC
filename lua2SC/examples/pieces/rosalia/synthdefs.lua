@@ -126,7 +126,7 @@ SynthDef("plucksoundboard", { busin=0, busout=0,size=2.8,mix=0.8,bypass=0},funct
 	ReplaceOut.ar(busout,Select.ar(bypass,{son:dup(),inp}))
 end):store(true);
 
-SynthDef("PPongF", {gate=1,busin=0, busout=0,ffreq=1500,rq=0.4, fdback=0.25,delaytime=0.5,volumen=2,bypass=0},function()
+SynthDef("PPongF", {gate=1,busin=0, busout=0,ffreq=1500,rq=0.4, fdback=0.25,delaytime=2.5,volumen=2,bypass=0},function()
 	local input, effect;
 	input=In.ar(busin,2); 
 	input= input + fdback*LocalIn.ar(2);

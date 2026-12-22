@@ -1,4 +1,4 @@
-local sinte = SynthDef("hardsync", {out = Master.busin , upsample=1}, function()
+local sinte = SynthDef("hardsync", {out = Master.busin , upsample=4}, function()
     local cutoff = 18000;
 
     Resample(upsample);

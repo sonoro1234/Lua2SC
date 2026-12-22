@@ -369,7 +369,7 @@ function openSynthdefGuiB(synthfile,panelC,params,notified,dontusedefaults,usete
 		local Q = require"sc.queryTree"
 		time = time or 0.5
 		prerror("use update action combined with other update actions instead of update")
-		error"don use it"
+		--error"don use it"
 		local function update_controls()
 			local function action2(syn)
 				for k,ctl in pairs(parcontrols) do

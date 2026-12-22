@@ -26,7 +26,7 @@ solo.inserts = {{"PPongF",{bypass=0,volumen=0.95,ffreq=1000,rq=1, fdback=0.5,del
 shaker = OscEP({inst="shaker",sends={db2amp(-20)},channel={level=db2amp(-30)}})
 
 --master effects used with sends in players
-Effects={FX("gverb",db2amp(0),nil,{revtime=5,roomsize=100})}
+Effects={FX("gverb",db2amp(0),nil,{revtime=5,roomsize=50})}
 
 --master section with two inserts
 MASTER{level=db2amp(3)}

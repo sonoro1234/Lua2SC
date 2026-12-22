@@ -112,7 +112,7 @@ frase3=LOOP{PS{
 -- clarinet player
 clarinet = OscEP{inst = "clarinet" ,mono=true,sends={db2amp(-7)},channel={level=db2amp(-9)}}:Bind(LOOP{PS(frase1),PS(frase2)})
 
-clarinet.inserts = {{"BLowShelf",{freqEQ=300,db=-21}},{"PPongF",{volumen=0.97,ffreq=1000,rq=1, fdback=0.85,delaytime=BeatTime(4)}}}
+clarinet.inserts = {{"BLowShelf",{freqEQ=300,db=-21}},{"PPongF",{bypass=0,volumen=0.97,ffreq=1000,rq=1, fdback=0.85,delaytime=BeatTime(4)}}}
 
 ------------- soprano ---------------------------------------
 require("sc.Phonemes")
@@ -201,7 +201,8 @@ Master.inserts={
 				{"Compander",{slopeAbove=.67,thresh=-25,bypass=0}},
 				{"Limiter",{thresh=-3,bypass=0}},
 			}
-Effects={FX("gverb",db2amp(-0),nil,{revtime=5,roomsize=100})}
+--Effects={FX("gverb",db2amp(-0),nil,{revtime=5,roomsize=100})}
+Effects={FX("dwgreverb",db2amp(0),nil,{c1=4.5,c3=20,len=5000})}
 --DiskOutBuffer([[cappadocia.wav]])
 --FreqScope()
 theMetro:tempo(120)

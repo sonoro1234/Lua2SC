@@ -325,5 +325,6 @@ actionlist = ActionEP{}:Bind{
 ------------ Master -------------------
 Effects = {FX("dwgreverb",nil,nil,{c1=2.3,c3=50})}
 --DiskOutBuffer([[the7DoorJ-80.wav]])
+FScope()
 theMetro:tempo(80)
 theMetro:start()

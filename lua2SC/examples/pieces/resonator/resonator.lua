@@ -95,9 +95,10 @@ player2 = OscEP{inst="tball",sends={0,0.9}}:Bind{
 }
 
 ------------------------------ Master ---------------------------------
-Effects={FX("gverb",db2amp(0),nil,{revtime=5,roomsize=100}),FX("resonDWG")}
+Effects={FX("gverb",db2amp(0),nil,{revtime=5,roomsize=50}),FX("resonDWG")}
 Master.inserts={{"Compander",{thresh=-25,slopeAbove=1/3,bypass=0}}}
 --DiskOutBuffer[[resonator2.wav]]	
---FreqScopeSt()
---Scope()
+--FreqScope()
+Scope()
+FScope()
 theMetro:start()

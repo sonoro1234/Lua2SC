@@ -15,7 +15,7 @@ SynthDef("dwgreverb", { busin=0, busout=0,c1=4,c3=10,len=2000,mix = 1},function(
 	ReplaceOut.ar(busout,source)
 end):store();
 
-SynthDef("bowsoundboard", { busin=0, busout=0,mix=0.8,db=20,bfreq=240,bypass=0},function()
+SynthDef("bowsoundboard", { busin=0, busout=0,mix=0.8,bypass=0},function()
 	local inp=In.ar(busin,2); 
 	local defdels = {199, 211, 223, 227, 229, 233, 239, 241}
 	son = DWGSoundBoard.ar(inp,20,20,mix)
@@ -26,7 +26,7 @@ SynthDef("bowsoundboard", { busin=0, busout=0,mix=0.8,db=20,bfreq=240,bypass=0},
 	ReplaceOut.ar(busout,Select.ar(bypass,{son,inp}))
 end):store();
 
-SynthDef("plucksoundboard", { busin=0, busout=0,mix=0.8,db=20,bfreq=240,bypass=0},function()
+SynthDef("plucksoundboard", { busin=0, busout=0,mix=0.8,bypass=0},function()
 	local inp=In.ar(busin,2); 
 	local defdels = TA{199, 211, 223, 227, 229, 233, 239, 241}*1
 	son = DWGSoundBoard.ar(inp,20,20,mix,unpack(defdels))
@@ -42,7 +42,7 @@ SynthDef("bowed", {out=0, freq=440, amp=0.5,velo=1,force=1, gate=1,pos=0.18,c1=0
 	Out.ar(out, Pan2.ar(Mix(son*0.04) ,pan)) --LinLin.kr(freq,50,600,-1,1)));
 end):store();
 
-SynthDef("PPongF", {gate=1,busin=0, busout=0,ffreq=1500,rq=0.4, fdback=0.25,delaytime=0.5,volumen=2,bypass=0},function()
+SynthDef("PPongF", {gate=1,busin=0, busout=0,ffreq=1500,rq=0.4, fdback=0.25,delaytime=2,volumen=2,bypass=0},function()
 	local input, effect;
 	input=In.ar(busin,2); 
 	input= input + fdback*LocalIn.ar(2);

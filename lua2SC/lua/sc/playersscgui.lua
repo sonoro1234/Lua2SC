@@ -129,142 +129,6 @@ end
 local function gui2pan(val)
 	return linearmap(1,0,1,-1,val)
 end
-local function openchannels(SDefAutoGuis, panelMixer)
-	if #GUIPlayers >0 then
-		--paneles
-		-- for i=1, #GUIPlayers do
-			-- addPanel{tag=i,type="vbox"}
-		-- end
-		--local panelMixer=addPanel{type="hbox",cols=#GUIPlayers,parent=MainPanel}
-		local panelcanales=addPanel{type="flexi",cols=#GUIPlayers,parent=panelMixer}
-		--local panelcanales=addPanel{type="gridbag",cols=#GUIPlayers,parent=panelMixer}
-		--onoff={}
-		for i,player in ipairs(GUIPlayers) do 
-			if player.isOscEP then
-				local newcontrol = {
-					panel=panelcanales, --panelcanales[i],
-					value=player.channel.params.unmute or 1,
-					variable={"unmute"},
-					autogui = {node=player.channel.node,group=player.channel.group,param="unmute",name=player.name.."_unmute"},
-					type=GUITypes.onOffButton,
-					label=player.name or i,
-					FormatLabel=function() return player.name or i end,
-					callback=function(value,str,c) 
-							--print("callback unmute ",player.channel.name," valor ",value)
-							player.channel.params.unmute = value;
-							player.channel:SendParam("unmute") 
-						end
-						--,notify={player.channel}
-				}
-				GUIControls[#GUIControls +1] = addControl(newcontrol)
-				player.channel:RegisterControl(GUIControls[#GUIControls])
-			end
-		end
-		--volumenes={}
-
-		for i,player in ipairs(GUIPlayers) do
-			if player.isOscEP then
-				local newcontrol = {
-					name="vol.",
-					panel=panelcanales, --i,
-					value=db2faderPos(amp2db(player.channel.params.level or 1)),
-					variable={"level"},
-					autogui = {node=player.channel.node,group=player.channel.group,param="level",name=player.name.."_vol"},
-					type=GUITypes.vSlider,
-					label=string.format("%.2f",amp2db(player.channel.params.level or 1)),
-					Gui2Value=function(val) return db2amp(faderPos2db(val)) end,
-					Value2Gui=function(val) return db2faderPos(amp2db(val)) end,
-					FormatLabel=function(val) return string.format("%.2f",amp2db(val)) end,
-					--callback=function(value,str,c) 
-							--print("callback volumen ",player.channel.name," valor ",value," tag ",c.tag)
-							--player.channel.params.level = value
-							--player.channel:SendParam("level")
-						--end
-						notify={player.channel}
-				}
-                local cont=addControl(newcontrol)
-				GUIControls[#GUIControls +1] = cont
-				player.channel:RegisterControl(cont)
-			end
-		end
-		--pans={}
-		
-		for i,player in ipairs(GUIPlayers) do
-			if player.isOscEP then
-				local newcontrol = {
-					name="pan.",
-					panel=panelcanales, --i,
-					value=player.channel.params.pan or 0,
-					variable={"pan"},
-					autogui = {node=player.channel.node,group=player.channel.group,param="pan",name=player.name.."_pan"},
-					--width = 40,
-					--height = 30,
-					type=GUITypes.knob, --GUITypes.hSlider,
-					label=string.format("%.2f",player.channel.params.pan or 0),
-					Gui2Value=function(val) return gui2pan(val) end,
-					Value2Gui=function(val) return pan2gui(val) end,
-					FormatLabel=function(val) return string.format("%.2f",val) end,
-					--callback=function(value,str,c) 
-							--print("callback volumen ",player.channel.name," valor ",value," tag ",c.tag)
-							--player.channel.params.level = value
-							--player.channel:SendParam("level")
-						--end
-						notify={player.channel}
-				}
-                local cont=addControl(newcontrol)
-				GUIControls[#GUIControls +1] = cont
-				player.channel:RegisterControl(cont)
-			end
-		end
-
-		--sends={}
-		for i2,fx in ipairs(Effects) do
-		for i,player in ipairs(GUIPlayers) do
-			--sends[i]={}
-			if player.isOscEP then
-				--for i2,fx in ipairs(Effects) do
-					local newcontrol = {
-						name=fx.name,
-						panel=panelcanales, --i,
-						--value=db2faderPos(amp2db(GUIPlayers[i].envios[i2].level)),
-						value = GUIPlayers[i].envios[i2].level,
-						variable={"level"},
-						autogui = {node=player.envios[i2].node,group=player.envios[i2].group,param="level",name=player.name.."_sendfx"},
-						type=GUITypes.knob,--GUITypes.hSlider ,--GUITypes.knob,
-						label=string.format("%.2f",amp2db(GUIPlayers[i].envios[i2].level)),
-                        Gui2Value=function(val) return db2amp(faderPos2db(val)) end,
-                        Value2Gui=function(val) return db2faderPos(amp2db(val)) end,
-                        FormatLabel=function(val) return string.format("%.2f",amp2db(val)) end,
-						callback=function(value,str,c)
-							--print("callback send",value)
-							--error("bla bla")
-                                player.envios[i2].level=value
-                                player:SendLevel(i2,value) 
-                            end,
-						--notify={player.envios[i2]}
-					}
-					local cont = addControl(newcontrol)
-					GUIControls[#GUIControls +1] = cont
-					player.envios[i2].control = cont
-				--end
-			end
-		end
-		end
-		--inserts={}
-		for i,player in ipairs(GUIPlayers) do
-			panelInserts=addPanel{type="vbox",parent=panelcanales}
-			if player.isOscEP then
-				for i2,insert in ipairs(player._inserts) do
-					panelInsertsOne=addPanel{type="collapse",name=insert.name,parent=panelInserts}
-					--print("insert:",insert,insert.name,insert.params)
-					assert(insert.node and insert.group)
-					local Sgui = openSynthdefGui(insert,panelInsertsOne,true,insert.usetext,1)
-					SDefAutoGuis[#SDefAutoGuis+1] = {Sgui=Sgui,group=insert.group,node=insert.node,insert=insert}
-				end
-			end
-		end	
-	end
-end
 
 local function openchannelsGRID(SDefAutoGuis, panelMixer)
 	if #GUIPlayers >0 then
@@ -323,7 +187,7 @@ local function openchannelsGRID(SDefAutoGuis, panelMixer)
 				-- for j,ctl in ipairs(SOLOcontrols) do 
 					-- if i~=j then ctl:val(0,false) end
 				-- end
-			end, true,{panel = panelcanales, pos={row,i-1}})
+			end, true,{name = player.name or "", panel = panelcanales, pos={row,i-1}})
 		end
 		-- unmute
 		row = row + 1
@@ -337,6 +201,7 @@ local function openchannelsGRID(SDefAutoGuis, panelMixer)
 					autogui = {node=player.channel.node,group=player.channel.group,param="unmute",name=player.name.."_unmute"},
 					type=GUITypes.onOffButton,
 					label=player.name or i,
+					name = player.name or i,
 					FormatLabel=function() return player.name or i end,
 					callback=function(value,str,c) 
 							--print("callback unmute ",player.channel.name," valor ",value)
@@ -663,63 +528,6 @@ function opengui()
 ---[[
 	if DOAUTOGUI==nil then DOAUTOGUI = true end
 	local up_time = 0.1
---[=[
-	-- first SDefAutoGuis
-	for i,ag in ipairs(SDefAutoGuis) do
-		--prtable("update for",ag.insert.name,ag.insert.params)
-		if DOAUTOGUI then
-			if not (ag.group and ag.node) then
-			prerror(ag.group, ag.node,ag.Sgui.name)
-			error"non inited"
-			--prtable(ag.Sgui)
-			end
-			--assert(ag.group and ag.node)
-			ag.Sgui.update(up_time,ag.group,ag.node)
-		end
-	end
-
-	-- then players
-	local auto_nodes = {}
-	local nodes_group = {}
-	for i,ctl in ipairs(GUIControls) do
-		--prtable(ctl)
-		if ctl.autogui then
-			--prtable(ctl.autogui)
-			assert(ctl.autogui.node and ctl.autogui.group)
-			nodes_group[ctl.autogui.node] = ctl.autogui.group
-			auto_nodes[ctl.autogui.node] = auto_nodes[ctl.autogui.node] or {}
-			auto_nodes[ctl.autogui.node][ctl.autogui.param] = ctl
-		end
-	end
-	local Q = require"sc.queryTree"
-
-	local function get_ctl(params)
-		return function(syn)
-			for k,ctl in pairs(params) do
-				--print(syn.name,k,ctl.autogui.name,syn.mapped[k], syn.params[k] )
-				local val = syn.mapped[k] or syn.params[k]
-				if val then
-					ctl:val(syn.mapped[k] or syn.params[k], false )
-				else
-					prerror(k,"param not found in",syn.name)
-				end
-			end
-		end
-	end
-	
-	local function update_controls()
-		for node,params in pairs(auto_nodes) do
-			Q.querySynthValues(node,get_ctl(params),nodes_group[node])
-		end
-		if DOAUTOGUI then
-			QueueAction(up_time,{update_controls})
-		end
-	end
-	if DOAUTOGUI then
-	QueueAction(up_time,{update_controls})
-	end
-	--prtable("guiPanelTable2",gui.guiPanelTable)
---]=]
 
 	-- first players
 

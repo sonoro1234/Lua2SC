@@ -131,3 +131,21 @@ SynthDef("clarinet",{out=0,freq=400,att=0.01,amp=0.5,ampn=1,pc= 1, m= 1.2, gate=
 	signal = HPF.ar(signal,200)
 	Out.ar(out,Pan2.ar(signal,pan))
 end):store()
+
+SynthDef("PPongF", {gate=1,busin=0, busout=0,ffreq=1500,rq=0.4, fdback=0.25,delaytime=3.5,volumen=2,bypass=0},function()
+	local input, effect;
+	input=In.ar(busin,2); 
+	input= input + fdback*LocalIn.ar(2);
+	input=Resonz.ar(input,ffreq,rq)
+	effect= DelayN.ar(input,delaytime,delaytime-ControlDur.ir());
+	effect = {effect[2],effect[1]}
+	LocalOut.ar(effect)
+	Out.ar(busout,Select.ar(bypass,{effect *volumen,Silent.ar(2)}))
+end):store(true)
+
+SynthDef("dwgreverb", { busin=0, busout=0,predelay=0.1,c1=4,c3=4,len=6000,mix = 1},function()
+	local source=Mix(In.ar(busin,2)); 
+	source = DelayC.ar(source,0.5,predelay)
+	source = DWGReverbC1C3_16.ar(source,len,c1,c3,mix)	
+	ReplaceOut.ar(busout,source)
+end):store(true);

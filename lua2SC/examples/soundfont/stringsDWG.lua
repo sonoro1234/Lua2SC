@@ -48,6 +48,7 @@ SynthDef("bowsoundboard", { busin=0, busout=0,mix=0.9,fLPF=6300,size=1,T1=1,gain
 	son = LPF.ar(son,fLPF)
 	ReplaceOut.ar(busout,son)
 end):store(true);
+
 bowed = SynthDef("bowed", {out=0, freq=440, amp=0.5,force=1, gate=1,pos=0.14,c1=2,c3=40,mistune = 5200,release=0.1,Z = 1,Zfac=1,B=2,Ztor=3,c1tor=2,c3tor=6000,pan=0,vibdeph=7,vibrate=5,vibonset=0.5,t_gate=1,rID=1;
 },function()
 	RandID.ir(rID)
@@ -62,7 +63,7 @@ bowed = SynthDef("bowed", {out=0, freq=440, amp=0.5,force=1, gate=1,pos=0.14,c1=
 
 	Z = Z*Zfac
 	local son = DWGBowedTor.ar(vibfreq, amp,force, gate,pos,release,c1,c3,Z,B,1 + mistune/1000,c1tor,c3tor,Ztor)*0.5
-	son = son:Doi(function(v,i) return DelayC.ar(v,0.4,NRand(0,1,4)*0.1) end)
+	son = son:Doi(function(v,i) return DelayC.ar(v,0.4*2,NRand(0,1,4)*0.1*2) end)
 
 	Out.ar(out, Pan2.ar(Mix(son*0.1) ,0))
 end):store(true);
@@ -74,6 +75,12 @@ maxa = 2
 --PlotEnv(Env({0.2,0.2,maxa,maxa},{0.01,0.4,0.7}),2,1.5)
 local amp = LOOP{ENV({0,0,maxa,maxa},{0.2,2,0.7}),ENV({-0,-0,-maxa,-maxa},{0.2,2,0.7})}*1
 local amp = LOOP{ENVr({0,0,maxa,maxa},{0.01,0.5,0.5}),ENVr({-0,-0,-maxa,-maxa},{0.01,0.5,0.5})}
+local durab = 0.4
+local function durabow() 
+	return {0,0.5*(1 - durab),durab,0.5*(1 - durab)}
+end
+--local amp = LOOP{ENVr({0,0,1,1,0},durabow,curves),ENVr({0,0,-1,-1,0},durabow,curves)}
+
 force = SliderControl("for",0,4,2.5)
 fT1 = SliderControl("fT1",0,4,1.1)
 Qw = SliderControl("Qw",0,4,1)

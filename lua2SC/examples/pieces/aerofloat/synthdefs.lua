@@ -109,7 +109,7 @@ SynthDef("korean_bell", {out = 0,fattack=6000,attack=0.0,decay=25, freq = 144, p
 	Out.ar(out, Pan2.ar(Mix(signal), pan));
 end):store()
 
-SynthDef("PPongF", {gate=1,busin=0, busout=0,ffreq=1500,rq=0.4, fdback=0.25,delaytime=0.5,volumen=2,bypass=0},function()
+SynthDef("PPongF", {gate=1,busin=0, busout=0,ffreq=1500,rq=0.4, fdback=0.25,delaytime=2,volumen=2,bypass=0},function()
 	local input, effect;
 	input=In.ar(busin,2); 
 	input= input + fdback*LocalIn.ar(2);
@@ -121,7 +121,7 @@ SynthDef("PPongF", {gate=1,busin=0, busout=0,ffreq=1500,rq=0.4, fdback=0.25,dela
 	Out.ar(busout,Select.ar(bypass,{effect *volumen,Silent.ar(2)}))
 end):store()
 
-SynthDef("PPongMF", {gate=1,busin=0, busout=0,ffreq=1500,rq=0.4, fdback=0.25,delaytime=0.5,volumen=1,bypass=0},function()
+SynthDef("PPongMF", {gate=1,busin=0, busout=0,ffreq=1500,rq=0.4, fdback=0.25,delaytime=2,volumen=1,bypass=0},function()
 	local input, effect;
 	input=Mix(In.ar(busin,2)); 
 	--input= input + (fdback*LocalIn.ar(2));

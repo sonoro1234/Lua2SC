@@ -166,7 +166,7 @@ patini = PS{
 violin:Bind(LS{patini,DONOP(3),SETEv("arp"),pat1,patini})
 
 --------------- piano
-piano = OscPianoEP{inst="help_oteypiano",sends={db2amp(-6)},channel={level=db2amp(-7)}}
+piano = OscPianoEP{inst="help_oteypiano",sends={db2amp(-0)},channel={level=db2amp(-7)}}
 
 -- this will expects a func to map ppq to amp
 -- and will remember ppq position when firs called

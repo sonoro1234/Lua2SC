@@ -4,6 +4,7 @@
 -- OSCFunc.trace(false, false, true)
 --OSCFunc.trace(false, false,false)
 -- OSCFunc.show_filters()
+-- OSCFunc.show_hanged(1)
 --do return end
 -------------------------first the SynthDefs------------------------------
 -- we will getting requiring a lua file with synthdefs in this script folder
