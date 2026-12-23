@@ -96,6 +96,7 @@ settings_defaults = {
 	settings ={
 		midiin={},
 		midiout={},
+		basepath="SuperCollider",
 		SCpath="SuperCollider/supernova"..EXEext,
 		SC_SYNTHDEF_PATH="SuperCollider/synthdefs/",
 		SC_PLUGIN_PATH={"SuperCollider/SC3plugins","SuperCollider/Myplugins"},
