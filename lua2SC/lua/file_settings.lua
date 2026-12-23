@@ -41,6 +41,7 @@ function file_settings:getportable(str)
 end
 function file_settings:abs2portable()
     self.table.settings.SCpath = self:getportable(self.table.settings.SCpath)
+	self.table.settings.basepath = self:getportable(self.table.settings.basepath)
     self.table.settings.SC_SYNTHDEF_PATH = self:getportable(self.table.settings.SC_SYNTHDEF_PATH)
     for i,v in ipairs(self.table.settings.SC_PLUGIN_PATH) do
         self.table.settings.SC_PLUGIN_PATH[i] = self:getportable(v)
@@ -93,6 +94,7 @@ function file_settings:getabs(str)
 end
 function file_settings:portable2abs()
     self.table.settings.SCpath = self:getabs(self.table.settings.SCpath)
+	self.table.settings.basepath = self:getabs(self.table.settings.basepath)
     self.table.settings.SC_SYNTHDEF_PATH = self:getabs(self.table.settings.SC_SYNTHDEF_PATH)
     for i,v in ipairs(self.table.settings.SC_PLUGIN_PATH) do
         self.table.settings.SC_PLUGIN_PATH[i] = self:getabs(v)
