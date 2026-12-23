@@ -2,18 +2,19 @@
 --for compiling essential SynthDefs
 require("sc.Compilesynth")
 
------------------ one extra synthdef
+---[[----------------- one extra synthdef
 SynthDef("PPongF", {gate=1,busin=0, busout=0,ffreq=1500,rq=0.4, fdback=0.25,delaytime=0.5,volumen=2,bypass=0},function()
 	local input, effect;
 	input=In.ar(busin,2); 
 	input= input + fdback*LocalIn.ar(2);
 	input=Resonz.ar(input,ffreq,rq)
-	effect= DelayN.ar(input,delaytime,delaytime-ControlDur.ir());
+	effect= DelayN.ar(input,2,delaytime-ControlDur.ir());
 	effect = {effect[2],effect[1]}
 	LocalOut.ar(effect)
 	Out.ar(busout,Select.ar(bypass,{effect *volumen,Silent.ar(2)}))
 end):store()
-
+--]]
+Sync()
 ------------- define some players, master effects 
 -- a bass
 bass = OscEP{inst="plukV",sends={db2amp(-24)},channel={level=db2amp(-3)}}

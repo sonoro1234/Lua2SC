@@ -204,12 +204,12 @@ sintes[#sintes+1]=Scope_mn
  --]]
 ---[[
 gverb= SynthDef("gverb",{gate = 1.0,busout=0,roomsize=50,revtime=3,damping=0.4,
-		inputbw=0.4,spread= 15,drylevel=0,earlylevel= 0.35,taillevel= 0.25,maxroomsize=300},
+		inputbw=0.4,spread= 15,drylevel=0,earlylevel= 0.35,taillevel= 0.25,maxroomsize=50},
 		function()
 			local env,sig,inp;
 			--env = EnvGen.ar(Env.asr(0, 1.0, 16.0), gate,nil,nil,nil,2);
 			inp=Mix(In.ar(busout, 2))
-			sig=GVerb.ar(inp,roomsize,revtime,damping,inputbw,spread,drylevel,earlylevel,taillevel,maxroomsize)--*env
+			sig=GVerb.ar(inp,roomsize,revtime,damping,inputbw,spread,drylevel,earlylevel,taillevel,maxroomsize)
 			ReplaceOut.ar(busout,sig)
 		end);
 sintes[#sintes+1]=gverb

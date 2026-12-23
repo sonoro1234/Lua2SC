@@ -308,7 +308,7 @@ function Text(name,val,func,w,h,multiline)
 end
 
 function Toggle(name,func,dontinit,mergeargs)
-	local newcontrol = {panel=curr_panel,value =0, typex="toggle", clabel=name, --name=name,--,
+	local newcontrol = {panel=curr_panel,value =0, typex="toggle", clabel=name, name=name,--,
 	callback = function(value,str,c) 
 					--c:setLabel(string.format("%.2f",value),0)
 					func(value)
