@@ -658,8 +658,8 @@ function Tract:doTalk(tex,allvocals,fade)
 		return ret 
 	end)
 end
-function Tract:doTalkX(tex,sologuion,allvocals,fade)
-	local syls = self.get_sylabes(tex,sologuion)
+function Tract:doTalkX(tex,allvocals,fade)
+	local syls = self.get_sylabes(tex,true)
 	--prtable(syls)
 	local syls2 = {}
 	for i,v in ipairs(syls) do
@@ -814,7 +814,7 @@ end
 Tract.paramskey = {"Ar","ArN","Gain","rate","lenT","noiseloc","noisef","noisebw","glot","plosive","area1len","dur"}
 Tract.paramskey_nodur = {"Ar","ArN","Gain","rate","lenT","noiseloc","noisef","noisebw","glot","plosive","area1len"}
 	function Tract:Talk(frase,allvocals,fade)
-		return {[Tract.paramskey_speak] = LS{Tract:doTalk(frase,true,allvocals,fade)}}
+		return {[Tract.paramskey_speak] = LS{Tract:doTalk(frase,allvocals,fade)}}
 	end
 
 	return Tract

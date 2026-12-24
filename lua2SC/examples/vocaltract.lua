@@ -18,6 +18,12 @@ for k,v in pairs(Tract.areas) do
 	print("area",k)
 	table.insert(phons,k)
 end
+if Tract.parametric then
+for k,v in pairs(Tract.cons) do
+	print("area",k)
+	table.insert(phons,k)
+end
+end
 table.sort(phons)
 
 function mod_areas(Ar,fAc,fAc2,fAc3,pos)
@@ -83,10 +89,20 @@ Arp = AreaPlotter()
 Arp.run()
 -- Arp.stop()
 ---------------------------------------------------------------
+local lastvocal = "A"
 function setsyn()
 	print("Setting",iph, phons[iph])
 	local phon = Tract.phon.getArgs(phons[iph])
-	
+	--prtable(phon)
+	if not phon.Ar then --it is constriction
+		local phonA = Tract.phon.getArgs(lastvocal)
+		local constpars = assert(Tract.cons[phons[iph]])
+		phon.Ar = {}
+		local Di = Tract:add_constriction(constpars[1],constpars[2],Tract.Di[lastvocal])
+		for i=1,#Di do phon.Ar[i]=Di[i]*Di[i] end
+	else
+		lastvocal = phons[iph]
+	end
 	phon.Ar = mod_areas(phon.Ar,fAc,fAc2,fAc3,pos)
 	phon.Ar[#phon.Ar] = boca * phon.Ar[#phon.Ar]
 	local diam = {}
@@ -180,6 +196,14 @@ frase = "LA-LUZ-BUS-KAN-DO-KEUN-DI-A-BI -LA-LUZ-BUS-KAN-DO-_v"
 --frase = "MAMv-_v-MEMv-_v-MIMv-_v-MOMv-_v-MUMv-_v"
 --frase = "LA-LUZ-LAZ-LUS-ES-GA-JA-ZA-LAZ-LUZ-_v"
 
+local cons = "T"
+frase = ""
+for i,v in ipairs{"A","E","I","O","U"} do
+	frase = frase .. cons..v .. "-"
+end
+frase = frase .. "_v"
+
+
 Text("frase",frase,function(val) frase=val end,200,75,true)
 local dura = 1
 Slider("dur",0.1,2,dura,function(val) dura=val end)
@@ -218,7 +242,7 @@ Button("sweap",function()
 	ThreadServerSendT(bundle)
 end, true)
 
-
+FScope({busin=Master.busin, bins = 2048*2})
 MASTER{level=0.15}
 syn:gui(0.1)--0.5)
 

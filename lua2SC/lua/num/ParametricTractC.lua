@@ -19,6 +19,7 @@ E2	= {20.756675819539/44,	1.03,1.1,1.1}
 }
 
 local Tract = {
+	parametric = true,
     --n = 44,
     --bladeStart = 5,--10,
     --tipStart = 32,
@@ -205,7 +206,7 @@ local function Rd2Times(Rd)
 	local Ee = 1/(Rd)
 	return Tp,Te,Ta,alpha,Ee
 end
-
+Tract.Rd2Times = Rd2Times
 
 local function LFexci()
 		--freq = freq + freq*WhiteNoise.kr(0.01)
@@ -448,6 +449,7 @@ Tract.plosive = {}
 -----------------
 Tract.phon = {}
 --for sclua.Synth:set
+local MINIMAL = 0
 function Tract.phon.getArgs(ph)
 	local res = {}
 	local isN = Tract.nasal[ph]
@@ -455,7 +457,7 @@ function Tract.phon.getArgs(ph)
 	local lenT = Tract.len[ph] or Tract.deflen
 
 	local noise = Tract.noise[ph]
-	local noiseloc = noise and noise.pos or MINIMAL --0
+	local noiseloc = noise and Tract.cons[ph][1]*Tract.n or 0
 	local noisefreq = noise and noise.freqs or {2500,7500}
 	local noisebw = noise and noise.bw or {0.1,0.1}
 
@@ -472,7 +474,7 @@ function Tract.phon.getK(ph)
 	local lenT = Tract.len[ph] or Tract.deflen
 
 	local noise = Tract.noise[ph]
-	local noiseloc = noise and noise.pos or MINIMAL --0
+	local noiseloc = noise and Tract.cons[ph][1]*Tract.n or 0
 	local noisefreq = noise and noise.freqs or {2500,7500}
 	local noisebw = noise and noise.bw or {0.1,0.1}
 
@@ -588,9 +590,9 @@ Tract.gains.N = db2amp(-3)
 
 Tract.noise = {}
 Tract.noise.F = {freqs={2000,7000},bw={0.1,0.5}} 
-Tract.noise.S = {freqs={5500,7500},bw={0.15,0.15}}
---Tract.noise.Z = {freqs={700,8000},bw={2.7,2.7}}
-Tract.noise.Z = {freqs={800,4500},bw={0.2,1}}--{freqs={4000,4500},bw={0.15,0.15}}
+Tract.noise.S = {freqs={3800,7500},bw={0.15,0.15}}
+Tract.noise.X = {freqs={800,8000},bw={2.7,2.7}}
+Tract.noise.Z = {freqs={4000,4500},bw={0.2,1}}--{freqs={4000,4500},bw={0.15,0.15}}
 Tract.noise.J = {freqs={800,1000},bw={2.5,2.5}}
 Tract.noise.H = {freqs={1800,1000},bw={2.5,2.5}}
 
@@ -615,11 +617,10 @@ Tract.rate._v = 0.01
 Tract.gains._v = 0
 Tract.vocals._v = true
 copy_phoneme("X","S")
---Tract.noise.X = deepcopy(Tract.noise.S)
-Tract.noise.X.freqs = {2000,5500}
+
 Tract.plosive.X = 1
 Tract.glot.X = 0
-Tract.rate.X = 0.03
+Tract.rate.X = 0.1 --0.03
 Tract.krate.X = 0
 Tract.gains.X = db2amp(10)
 copy_phoneme("_q"," ")
@@ -673,7 +674,7 @@ function Tract.doSpeak(syl,DURA,fade)
 		local noiseloc = noise and Tract.cons[ph][1]*Tract.n or 0
 		--local noiseloc = noise and Tract.n-1 or 0
 		local noisefreq = noise and noise.freqs or {2500,7500}
-		local noisebw = noise and noise.bw or {0.1,0.1}
+		local noisebw = noise and noise.bw or {0.2,0.1}
 
 		local glot = Tract.glot[ph] or 1
 		local plosive = Tract.plosive[ph] or 0

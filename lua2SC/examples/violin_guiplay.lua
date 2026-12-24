@@ -11,16 +11,17 @@ body_resons={{118, 18, -33},
 {1675, 60, -22},
 {1900, 60, -20}}
 
-SynthDef("violin",{out=Master.busin,freqN=400,velb=0.4,force=1,pos=0.14,c1=16,c3=40,impZ=1,fB=2,lpf=4300,size=1,bof=1,gainL=40,gainH=1,tt=0.1,dura=0.3},function() 
-	
+SynthDef("violin",{out=Master.busin,freqN=200,velb=0.4,force=1,pos=0.14,c1=16,c3=40,impZ=1,fB=2,lpf=4300,size=1,bof=1,gainL=40,gainH=1,tt=0.1,dura=0.3,iZtor=2.8},function() 
+
 	--envelope for vel
-	local t = {-1,-1,-1,1,1,-1,-1}
-	local times = {0,dura-tt,tt,dura-tt,tt,0}
-	velb = EnvGen.kr(Env(t,times,"lin",5,0))*velb
+	local t = {0,-1,-1,0,1,1,0,0}
+	local times = {tt,dura,tt,tt,dura,tt,0}
+	velb = EnvGen.kr(Env(t,times,"lin",6,0))*velb
+
 
 	--string bowed
 	local vibratoF =  Vibrato.kr{freqN, rate= 5, depth= 0.003, delay= 0.25, onset= 0, rateVariation= 0.1, depthVariation= 0.3, iphase =  0}
-	local str = DWGBowedTor.ar(vibratoF,velb,force,0,pos,nil,c1,c3,impZ,fB)*0.1
+	local str = 0.1*DWGBowedTor.ar(vibratoF,velb,force,0,pos,nil,c1,c3,impZ,fB,nil,nil,nil,iZtor)
 
 	--body resonance
 	local coefs = TA{199, 211, 223, 227, 229, 233, 239, 241 } *size

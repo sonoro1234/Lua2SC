@@ -193,6 +193,7 @@ table.insert(ella.inserts,{"FourBandEq",{bypass=0,db={{0,0,0,0}}},false})
 -------- man -----------------
 
 hombre = require"num.vocaltractB"(36,true,true)
+--hombre = require"num.ParametricTractC"(36,17.5)
 MakeRoncoSynth(hombre,"Ronco",true)
 ini_frase_h = "A-HAOUMv-IAOUMv-EAOUMv-_v"
 frase_h1 = "EI-TOU-NEI-HO-EIOMv-_v-EI-TOU-NEI-HOUMv-EIOMv-_v"

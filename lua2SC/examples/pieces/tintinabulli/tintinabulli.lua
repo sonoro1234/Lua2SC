@@ -8,7 +8,7 @@ LILY = require"sc.lilypond"
 ------------------------------- synthdefs -----------------------------
 
 -- early reflections generations
-ER = require"sc.ER"()
+ER = require"sc.ER"(nil,nil,nil,{bypass=true})
 
 -- reverb
 SynthDef("dwgreverb", { busin=0, busout=0,predelay=0.1,c1=4,c3=4,len=1200,mix = 1},function()
