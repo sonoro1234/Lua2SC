@@ -924,6 +924,7 @@ function OscPianoEventPlayer:playOneEvent(lista,beatTime, beatLen,delta)
 			on ={"/s_new", {inst, thisnode, 0, self.instr_group}}
 
 			OSCFunc.newfilter("/n_end",thisnode,function(noty) 
+				--print("n_end",thisnode,freq)
 				if self.pianonodes[freq]==thisnode then
 					self.pianonodes[freq] = nil
 				end

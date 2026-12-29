@@ -1,3 +1,4 @@
+--DOAUTOGUI=false
 -- General plan:
 -- 10 cycles singing Kyrie eleison two times with phrygian scale ending with shifted third degree
 
@@ -25,6 +26,13 @@ SynthDef("dwgreverb", { busin=0, busout=0,c1=4,c3=4,len=1200,mix = 1},function()
 	ReplaceOut.ar(busout,source)
 end):store();
 
+SynthDef("dwgreverb3band",{busout=0,busin=0,predelay=0.1,xover = 400;rtlow = 3,rtmid = 2,fdamp = 6000,len=3500,doprime=0},function()
+	local source=Mix(In.ar(busin,2));
+	source = DelayC.ar(source,0.5,predelay)
+	local sig = DWGReverb3Band_16.ar(source,len,xover,rtlow,rtmid,fdamp,nil,nil,doprime)
+	ReplaceOut.ar(busout,sig)
+end):store(true)
+
 SynthDef("soundboard", { busin=0, busout=0,c1=15,c2=20,mix=0.9},function()
 	local input=In.ar(busin,2); 
 	local son = OteySoundBoard.ar(input,c1,c2,mix)
@@ -45,6 +53,32 @@ body_resons={{118, 18, -33},
 {1900, 60, -20}}
 
 
+SynthDef("cb_pluk",{out=0,freq=54,velb=0.4,gate=1,force=1,pos=0.14,c1=0.5,c3=1600,fB=4,tt=0.1},function() 
+	
+	--envelope for force
+	local f = {0,1,0,0,0}
+	local tf = {0.001,tt,0,0}
+	local forceA = EnvGen.ar(Env(f,tf,"lin"),gate)*force
+	--string bowed
+
+	local str = 0.1*DWGPluckedStiff.ar(freq, velb, gate, pos, c1, c3,forceA, nil, fB)
+	Out.ar(out,str:dup())
+end):store(true)
+
+SynthDef("cb_board",{busin=0,busout=0,size=4,bof=0.5,gainL=40,gainH=1,lpf=4300},function() 
+	--body resonance
+	local str=Mix(In.ar(busin,2)); 
+	local coefs = TA{199, 211, 223, 227, 229, 233, 239, 241 } *size
+	local fdn = DWGSoundBoard.ar(str,nil,nil,nil,unpack(coefs:asSimpleTable()));
+	local bodyf = 0
+	for i,v in ipairs(body_resons) do
+		bodyf = bodyf + BPF.ar(str,v[1]*bof,1/v[2])*db2amp(v[3])
+	end
+	local son = bodyf*gainL + fdn*gainH
+	son = LPF.ar(son,lpf)
+	ReplaceOut.ar(busout,son)
+end):store()
+------------------------------
 SynthDef("bowsoundboard", { busin=0, busout=0,mix=1,fLPF=6300,size=3.4,T1=0.2,gainS=0.6,gainL=2,gainH=5},function()
 	local str=In.ar(busin,2); 
 	
@@ -120,7 +154,7 @@ escale2 = newScale(escale2)
 -- general voice parameters
 --curr_panel = addPanel{type="hbox",name="voicepars"}
 voicparams = {
-	fA = SliderControl("fA",0.5,3,1),
+	fA = SliderControl("fA",0.5,3,0.99),
 	fAc = SliderControl("fAc",0.1,3,1),
 	
 	fexci = SliderControl("fe",1000,16000,16000),
@@ -129,7 +163,7 @@ voicparams = {
 	namp = SliderControl("namp",0,0.08,0.01),
 	nwidth = SliderControl("nwidth",0.0,1,0.5),
 	
-	thlev = 0.1,
+	thlev = 0.01,
 	vibrate = SliderControl("Vr",0.5,20,5),
 	vibdeph = SliderControl("Vd",0,0.1,0.01),
 }
@@ -148,7 +182,13 @@ melody = {
 
 talk = tract:Talk("KI-RI-IE-_E-LE-EI-SO-Nv-KI-RI-IE-_E-LE-EI-SO-Nv-_v-_v")
 talk = LOOP(PS(talk))
-RDseq = {Rd= REP(18,LS{2.7,2.5,2.2,2,1.9,1.8,1.5,1.3,1.2,1.1})}
+local function RdEnv(t)
+	local tt = {}
+	for i,v in ipairs(t) do tt[i] = ENVr({v*1.2,v*1.2,v},{0,1}) end
+	return LS(tt)
+end
+--RDseq = {Rd= REP(18,LS{2.7,2.5,2.2,2,1.9,1.8,1.5,1.3,1.2,1.1})}
+RDseq = {Rd= REP(18,RdEnv{2.7,2.5,2.2,2,1.9,1.8,1.5,1.3,1.2,1.1})}
 
 --first singer
 s1 = OscEP{inst=tract.coral2.name,mono=true,sends={db2amp(0)},channel={level=db2amp(-15)}}
@@ -197,20 +237,22 @@ s3t:Bind(LS{DONOP(tindelay),LS{PS(melo3t,voicparams,deepcopy(RDseqtin),deepcopy(
 -- ostinato piano sequence inside cycles
 p_osti = {
 	dur = LS{1,0.5,1,0.5,1, 1,1,1,1}*0.5,
-	amp = LOOP{1,0.3,0.7,0.3,0.5, 1,0.5,0.3,0.5}*0.5*FS(ppqpos2amp,-1),
+	amp = LOOP{1,0.3,0.7,0.3,0.5, 0.9,0.5,0.3,0.5}*0.5*FS(ppqpos2amp,-1),
 	alpha = 1,
 	p = 1, 
 	t_gate = 1,
 	pianopedal = true,
 	escale = {escale},
-	degree = LOOP{1,8+7,1+7,8+7,1+7,1,8+7,1+7,8+7} +7*2
+	--degree = LOOP{1,8+7,1+7,8+7,1+7,1,8+7,1+7,8+7} +7*2
+	degree = LOOP{1,8+7,1+7,8+7,1+7,8+7,8+7,1+7,8+7} +7*3
+	--degree = LOOP{1,8+7,{1+7,5+7},8+7,1+7,8+7,8+7,{1+7,5+7},8+7} +7*3
 }
 -- break piano sequence between cycles
 p_break ={
 	dur = LS{LS{1,0.5,1,0.5,1}*0.5,LS{1,1,1,1},LS{ 1,1,1,1}*0.5,LS{1,0.5,1,0.5,1}*0.5},
 	t_gate = 1,
 	p = 1.3,
-	pianopedal = LS{LS{true}:rep(17),true},
+	pianopedal = LS{LS{true}:rep(17),false},
 	escale = LS{LS{{escale2}}:rep(9),LS{{escale}}:rep(9)},
 	amp = LS{LS{1,0.3,0.7,0.3,0.5}*0.5,LS{1,0.5,0.7,0.5},LS{2,0.5,0.3,0.5}*0.3,LS{1,0.3,0.7,0.3,0.5}*0.3}*FS(ppqpos2amp,-1),
 	degree = LS{LS{1,8+7,1+7,8+7,1+7} +7*2,LS{{1,8+7,3+7*2,5+7*3,1+7*3},{5+7*2,1+7*3,3+7*3},{1,1+7*2,3+7*2,5+7*2,7+7*2,2+7*3},{5+7*2,1+7*3,3+7*3}} +7*2,LS{{1,9+7,4+7*2,5+7*3,1+7*3},8+7,1+7,8+7,1,8+7,1+7,8+7,1+7} +7*2},
@@ -218,28 +260,50 @@ p_break ={
 piano = OscPianoEP{inst="oteypiano",sends={1},channel={level=db2amp(-10)}}
 piano:Bind(LOOP{LS(PS(p_osti),8),PS(p_break)})
 piano.inserts = {{"soundboard"}}
+------------------- cb_pluk
+cb_osti = {
+	escale = {escale},
+	degree = 8+7,--LS{8+7,8+7*2},
+	dur = LS{4},
+	force = FS(ppqpos2amp,-1)*0.5
+}
+cb_break = {
+	escale = {escale},
+	degree = 8+7,
+	dur = LS{2,4,4},
+	force = FS(ppqpos2amp,-1)*0.5
+}
+cb = OscEP{inst="cb_pluk",sends={1},channel={level=db2amp(-10)}}
+cb:Bind(LOOP{LS(PS(cb_osti),8),PS(cb_break)})
+cb.inserts = {{"cb_board"}}
 
 ----- piece ending
 ActionEP():Bind{actions = LS{ACTION(42*10+0.5,theMetro.stop,theMetro)}}
 
 ---------- early reflections room simulation -----------------
-ER = require"sc.ER"(0.85,1,1,{name= "kyrie ER globals", part=true,N=5,L={20,30,6},Pr={10,5,1.2},compensation=true,bypass=true})
+ER = require"sc.ER"(0.90,1,1,{name= "kyrie ER globals", part=true,N=5,L={20,30,6},Pr={11,5,1.2},compensation=true,bypass=true})
 ER:setER(piano,-0.33,3)
 ER:setER(s1,-0.1)
-ER:setER(s2,-1)
-ER:setER(s3,1)
-ER:setER(s2t,-0.5)
-ER:setER(s3t,0.5)
-
+ER:setER(s2t,-0.5) -- -1)
+ER:setER(s3t,0.5) -- 1)
+ER:setER(s2,-0.9) -- -0.5)
+ER:setER(s3,0.9)-- 0.5)
+ER:setER(cb,0.33,3)
 ---------------- Master -----------------------
 
-MASTER{level=db2amp(-5)} 
-Effects={FX("dwgreverb",db2amp(-12),nil,{c1=1.5,c3=1,len=1551})}
+MASTER{level=db2amp(-5*0)} 
+Effects={FX("dwgreverb3band",db2amp(-6.5),nil,{len=1551,rtmid=3,predelay=0.08})}
 
 --LILY:Gen(0,42*10,{s1,s2,s2t,s3,s3t})
 --DiskOutBuffer("kyrie5d-7.wav")
 --LILY:Gen(42*(3*3+2),{s2,s2t})
 
-FreqScope()
+scop = FScope()
 theMetro:tempo(60)
 theMetro:start()
+
+-- scop.query()
+-- OSCFunc.trace(true, false, false)
+--OSCFunc.trace(false, false,false)
+-- OSCFunc.show_filters()
+-- OSCFunc.show_hanged(1)

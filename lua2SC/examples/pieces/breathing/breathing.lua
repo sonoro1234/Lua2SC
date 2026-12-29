@@ -76,8 +76,15 @@ piano.inserts = {{"pianosoundboard"}}
 MASTER{level=db2amp(-5)}
 Effects={FX("dwgreverb3band",db2amp(-10),nil,{rtmid=11*2,rtlow=11*2,len=2700})}
 
+scop = FScope()
 --FreqScope()
 --DiskOutBuffer([[breathing.wav]])
 
 theMetro:tempo(100)
 theMetro:start()
+
+-- scop.query()
+-- OSCFunc.trace(true, false, false)
+--OSCFunc.trace(false, false,false)
+-- OSCFunc.show_filters()
+-- OSCFunc.show_hanged(1)

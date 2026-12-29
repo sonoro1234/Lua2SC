@@ -431,6 +431,7 @@ function FScope(op)
 	Knob("smo",0,1,smooth,function(v) smooth=v end)
 
 	OSCFunc.newfilter("/b_setn",co.scopebufnum,function(msg)
+				--print("b_setn",msg[2][1])
 				local t = {}
 				local fac = 1/(co.bins)
 				for i=4,#msg[2],2 do
@@ -455,5 +456,6 @@ function FScope(op)
 	local msg ={"/s_new", {"FScopesynth", co.node, 1, 0,  "scopebufnum", {"int32",co.scopebufnum},"busin",{"int32",co.busin}}}
 	msg ={"/b_alloc",{ co.scopebufnum, co.bins, 1,{"blob",toOSC(msg)}}}
 	sendBundle(msg)
+	return {query=function() QueueAction(0.1,{function() ThreadServerSend{"/b_getn",{co.scopebufnum,0,co.bins}} end}) end}
 end
 gui = {default_control = "knob",guiPanelTable=guiPanelTable}

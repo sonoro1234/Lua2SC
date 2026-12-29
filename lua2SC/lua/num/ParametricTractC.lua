@@ -526,7 +526,7 @@ Tract.glot.F = 0
 Tract.glot.Z = 0
 Tract.glot.J = 0
 Tract.glot[" "] = 0
-Tract.glot.T = 0 --1
+Tract.glot.T = 1
 Tract.glot.D = 0.5
 Tract.glot.P = 0 --1
 Tract.glot.B = 0 --0.25 --1 --0.5
@@ -559,8 +559,8 @@ Tract.plosive.R = 0
 Tract.krate = {}
 Tract.krate.R = 0.02
 Tract.krate.B = 0.07 --0.06
-Tract.krate.P = 0.03 --0.01 --0.01
-Tract.krate.T = 0.03
+Tract.krate.P = 0.03*2 --0.01 --0.01
+Tract.krate.T = 0.03*2
 Tract.krate.D = 0.06
 Tract.krate.K = 0.02
 Tract.krate.G = 0.06
@@ -576,9 +576,9 @@ Tract.rate.S  = 0.02
 Tract.rate.M = 0.03 --0.07 --0.03 --0.1 --0.05
 Tract.rate.N = 0.03 --0.05
 Tract.rate.R = 0.03 --0.05
-Tract.rate.T = 0.02
+Tract.rate.T = 0.02*0
 Tract.rate.D = 0.05 --0.01
-Tract.rate.B = 0.05
+Tract.rate.B = 0.05*2
 Tract.rate.P = 0 --0.05 --0.02 --0.01
 Tract.rate.H = 0.01
 Tract.rate._v = 0.01
@@ -594,6 +594,7 @@ Tract.noise.S = {freqs={3800,7500},bw={0.15,0.15}}
 Tract.noise.X = {freqs={800,8000},bw={2.7,2.7}}
 Tract.noise.Z = {freqs={4000,4500},bw={0.2,1}}--{freqs={4000,4500},bw={0.15,0.15}}
 Tract.noise.J = {freqs={800,1000},bw={2.5,2.5}}
+Tract.noise.T = {freqs={1800,1000},bw={0.1,2.5}}
 Tract.noise.H = {freqs={1800,1000},bw={2.5,2.5}}
 
 local function copy_phoneme(a,b)
@@ -634,6 +635,8 @@ Tract.dur.Eq = 0.03
 	-------------------------------------------------
 	Tract.paramskey_speak = {"Ar","ArN","Gain","lenT","noiseloc","noisef","noisebw","glot","plosive","area1len","t_gate"}
 local function makeenv(t,name,val,rate,dur,curve)
+	--rate = rate*8
+	
 	local first = not t[name]
 	t[name] = t[name] or {{},{}}
 	table.insert(t[name][1],val)

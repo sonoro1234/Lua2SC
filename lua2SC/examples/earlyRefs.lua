@@ -15,7 +15,7 @@ SynthDef("dwgreverb3band", { busin=0, busout=0,predelay=0.05,time=1,xover=200,rt
 end):store();
 
 local ERmaker = require"sc.ER"
-local ER = ERmaker(0.75,1,1,{atk=false, direct=false, part=true; compensation=false, bypass=true})
+local ER = ERmaker(0.75,1,1,{atk=false, direct=false, part=false; compensation=false, bypass=true,Nbuf=2048*16})
 Sync()
 
 --two clickers playing, each one with its early reflection5 parameters, try changing angle, distance and azimuth 
@@ -31,6 +31,6 @@ Effects={FX("dwgreverb3band",db2amp(-10),nil,{rtmid=1,rtlow=1,time=2,len=2700})}
 MASTER{level=db2amp(0)}
 Master.inserts = {{"to_mono",{bypass=1}}}
 
-FScope()
+Scope()
 theMetro:tempo(60)
 theMetro:start()
