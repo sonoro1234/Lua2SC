@@ -1662,7 +1662,7 @@ function CreateScriptGUI()
 				print("SetValueControl co.control with tag "..tag.." not found")
 			end
 		else
-			print("SetValueControl tag "..tag.." not found")
+			print("SetValueControl tag "..tag.." not found, val",val)
 		end
 		--print("SetValueControl",tag,val)
 	end

@@ -39,7 +39,7 @@ function sendBlocked(msg)
     local ret,err = commB:send(toOSC(msg))
 	if not ret then print("sendBlocked error:",err);error(err) end
     local dgram,err2 = commB:receive()
-	if not dgram then print(err2,"Not receiving from SCSYNTH\n");error(err2) end
+	if not dgram then print(err2,"sendBlocked: Not receiving from SCSYNTH\n");error(err2) end
     return fromOSC(dgram)
 end
 
@@ -229,18 +229,20 @@ local function initinternal()
 		self.tmplinda = lanes.linda()
 		OSCFunc.newfilter("/done","ALL",function(msg) print"/done sending to tmplinda";end,true,false,self.tmplinda)
 		OSCFunc.newfilter("/synced","ALL",function(msg) print"/sync sending to tmplinda";end,true,false,self.tmplinda)
+		OSCFunc.newfilter("/version.reply","ALL",function(msg) print"/version.reply sending to tmplinda";end,true,false,self.tmplinda)
 		mainlinda:send("sendsc",msg)
 		return true
 	end
 	function tb:close() end
 	function tb:receive()
-		--print"tb internal receive wait linda"
+		print"tb internal receive wait linda"
 		local key,val = self.tmplinda:receive(6,"OSCReceive")
-		--print("tb internal received",key,val)
-		--prtable(val)
+		print("tb internal received",key,val)
+		prtable(val)
 		if val then OSCFunc.handleOSCReceive(val) end
 		OSCFunc.clearfilters("/done","ALL")
 		OSCFunc.clearfilters("/synced","ALL")
+		OSCFunc.clearfilters("/version.reply","ALL")
 		return val and toOSC(val) or nil
 	end
 	return t,tb

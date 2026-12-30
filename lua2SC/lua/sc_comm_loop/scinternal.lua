@@ -1,60 +1,76 @@
 require"lanesutils"
 
+local ffi_cdef = function(code)
+    local ret,err = pcall(ffi.cdef,code)
+    if not ret then
+        local lineN = 1
+        for line in code:gmatch("([^\n\r]*)\r?\n") do
+            print(lineN, line)
+            lineN = lineN + 1
+        end
+        print(err)
+        error"bad cdef"
+    end
+end
+
 if jit then
 	ffi = require("ffi")
-	ffi.cdef[[
+	ffi_cdef[[
 typedef unsigned int uint32;
 typedef struct WorldOptions
 {
-	const char* mPassword;
-	uint32 mNumBuffers;
-	uint32 mMaxLogins;
-	uint32 mMaxNodes;
-	uint32 mMaxGraphDefs;
-	uint32 mMaxWireBufs;
-	uint32 mNumAudioBusChannels;
-	uint32 mNumInputBusChannels;
-	uint32 mNumOutputBusChannels;
-	uint32 mNumControlBusChannels;
-	uint32 mBufLength;
-	uint32 mRealTimeMemorySize;
-	
-	int mNumSharedControls;
-	float *mSharedControls;
-	
-	bool mRealTime;
-	bool mMemoryLocking;
-	float mSafetyClipThreshold;// = 1.26;
-	
-	const char *mNonRealTimeCmdFilename;
-	const char *mNonRealTimeInputFilename;
-	const char *mNonRealTimeOutputFilename;
-	const char *mNonRealTimeOutputHeaderFormat;
-	const char *mNonRealTimeOutputSampleFormat;
-	
-	uint32 mPreferredSampleRate;
-	
-	uint32 mNumRGens;
-	
-	uint32 mPreferredHardwareBufferFrameSize;
-	
-	uint32 mLoadGraphDefs;
-	
-	const char *mInputStreamsEnabled;
-	const char *mOutputStreamsEnabled;
-	const char *mInDeviceName;
-	
-	int mVerbosity;
-	
-	bool mRendezvous;
-	
-	const char *mUGensPluginPath;
-	
-	const char *mOutDeviceName;
-	
-	const char *mRestrictedPath;
-	
-	int mSharedMemoryID;
+    // general options
+    int mVerbosity;// = 0;
+    const char* mUGensPluginPath;// = nullptr;
+    const char* mRestrictedPath;// = nullptr;
+    bool mLoadGraphDefs;// = true;
+
+    // synth options
+    uint32 mBufLength;// = 64;
+    uint32 mNumControlBusChannels;// = 16384;
+    uint32 mNumAudioBusChannels;// = 1024;
+    uint32 mNumBuffers;// = 1024;
+    uint32 mMaxNodes;// = 1024;
+    uint32 mMaxGraphDefs;// = 1024;
+    uint32 mMaxWireBufs;// = 64;
+    uint32 mNumRGens;// = 64;
+    uint32 mRealTimeMemorySize;// = 8192; // in kilobytes
+
+    // audio options
+    uint32 mNumInputBusChannels;// = 8;
+    uint32 mNumOutputBusChannels;// = 8;
+    uint32 mPreferredSampleRate;// = 0;
+    uint32 mPreferredHardwareBufferFrameSize;// = 0;
+    const char* mInDeviceName;// = nullptr;
+    const char* mOutDeviceName;// = nullptr;
+//#ifdef __APPLE__
+//    const char* mInputStreamsEnabled = nullptr;
+//    const char* mOutputStreamsEnabled = nullptr;
+//    /** @brief Absolute amplitude value outputs will be clipped to.
+//     *  Set to <= 0 or inf to completely disable clipping. */
+//    float mSafetyClipThreshold = 1.26; // ca. 2 dB
+//#else
+    float mSafetyClipThreshold;// = 0; // no clipping
+//#endif
+
+    // networking options
+    const char* mPassword;// = nullptr;
+    uint32 mMaxLogins;// = 32;
+    bool mRendezvous;// = true;
+
+    // NRT synthesis options
+    bool mRealTime;// = true;
+    const char* mNonRealTimeCmdFilename;// = nullptr;
+    const char* mNonRealTimeInputFilename;// = nullptr;
+    const char* mNonRealTimeOutputFilename;// = nullptr;
+    const char* mNonRealTimeOutputHeaderFormat;// = nullptr;
+    const char* mNonRealTimeOutputSampleFormat;// = nullptr;
+
+    // advanced options
+    bool mMemoryLocking;// = false;
+    int mSharedMemoryID;// = 0;
+    int mNumSharedControls;// = 0;
+    float* mSharedControls;// = nullptr;
 } WorldOptions_t;
 
 
@@ -206,7 +222,7 @@ function laneprint(linda)
 end
 
 function SCFFI:init(options,linda)
-	
+	prtable("options",options)
 	--local path = wx.wxFileName.SplitPath(options.SCpath)
 	local path = splitpath(options.SCpath)
 	if not self.libsc then
@@ -241,9 +257,10 @@ function SCFFI:init(options,linda)
 				scriptlinda = scriptlinda
 				}
 	------------------------------------
-	---[[ comment to see in console
+	--[[ comment to see in console
 	self.print_lane = lanegen(laneprint,globals,"laneprint")(true,linda)
 	local key, print_func = linda:receive("func_print")
+	print(key,"print_func",print_func)
 	self.print_func = ffi.cast("PrintFunc",print_func)
 	self.libsc.SetPrintFunc(self.print_func)
 	--]]
@@ -256,20 +273,26 @@ function SCFFI:init(options,linda)
 			plugpath = plugpath..[[;]]..v --..[["]]
 		end
 	end
-	
-	local mUGensPluginPath = plugpath
-	local kDefaultWorldOptions = ffi.new("WorldOptions_t",nil,1024,64,1024,1024,64,1024,8,8,16384,64,8192, 0,nil, true, false,1.26, nil,nil,nil,nil,nil,44100,64, 0, 1,nil, nil, nil,2,true,mUGensPluginPath,nil,nil,0)
+	print"creating WorldOptions_t"
+	local kDefaultWorldOptions = ffi.new("WorldOptions_t",0,nil,nil,true,64,16384,1024,1024,1024,1024,64,64,65536,tonumber(options.SC_NINS),tonumber(options.SC_NOUTS),0,0,nil,nil,0,nil,32,true, true,nil,nil,nil,nil,nil,false, 0,0,nil)
+	kDefaultWorldOptions.mPreferredSampleRate = tonumber(options.SC_SAMPLERATE)
+	kDefaultWorldOptions.mUGensPluginPath = plugpath
 	kDefaultWorldOptions.mInDeviceName =  options.SC_AUDIO_DEVICE
 	kDefaultWorldOptions.mOutDeviceName =  options.SC_AUDIO_DEVICE
-	self.theworld = self.libsc.World_New(kDefaultWorldOptions)
-	--print("self.theworld",self.theworld)
-
+	print(plugpath,"audio device:", ffi.string(options.SC_AUDIO_DEVICE),"au2", ffi.string(kDefaultWorldOptions.mOutDeviceName))
+	print("going world new")
+	print("World_New is ",self.libsc.World_New)
+	local ok
+	ok, self.theworld = pcall(self.libsc.World_New,kDefaultWorldOptions)
+	print"World_New done"
+	print("self.theworld",tostring(self.theworld),"ok",ok)
+	if not ok then return false end
 	self.resp_lane = lanegen(lanebody,globals,"oscresponder")(true,linda)
-	--print("waiting for func")
+	print("waiting for func")
 	local key,respfunc = linda:receive("func")
-	--print("respfunc", key, respfunc)
+	print("respfunc", key, respfunc)
 	self.respfunc = ffi.cast("ReplyFunc",respfunc)
-	--print("self.respfunc", self.respfunc)
+	print("self.respfunc", self.respfunc)
 	self:send(toOSC({"/notify",{1}}))
     return true
 end

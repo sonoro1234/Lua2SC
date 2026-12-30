@@ -62,6 +62,8 @@ function ScriptRun(pars)
 	local profiling = pars.profiling
 	local no_players = pars.no_players
 	
+	io.write("Scriptrun "..script.."\n")
+	
 	local function prstak(stk)
 		local str=""
 		for i,lev in ipairs(stk) do

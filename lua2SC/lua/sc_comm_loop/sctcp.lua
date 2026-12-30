@@ -157,8 +157,8 @@ local function ReceiveTCPLoop(tcppars, numsccomm)
             local msg = fromOSC(dgram)
 			olddgram = dgram
 			if trace then
-				if msg[1]~="/status.reply" or tracestatus then
-					print("TCPSC: "..prOSC(msg))
+				if (msg[1]~="/status.reply" or tracestatus) and msg[1]~="/vumeter" and msg[1]~="/g_queryTree.reply" and msg[1]~="/rtMemoryStatus.reply" then
+					print("TCPSC: "..prOSC(msg[1]))
 				end
 			end
 			if msg[1]=="/metronom" then
