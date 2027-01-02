@@ -7,11 +7,11 @@ local function ReceiveTCPLoop(tcppars, numsccomm)
 	local traceOSCFunc = false
 	local lanes = require "lanes" --.configure()
     --[=[ logging
-    local file  = io.open([[C:\supercolliderrepos\build_Lua2SC\install\logsctcp.txt]],"w+")
+    local file  = io.open([[C:\Lua2SC\logsctcp.txt]],"w+")
     local function filelog(str)
-        file:write("line\n")
-        file:write(str)
-        file:write("\nendline\n")
+        --file:write("line\n")
+        file:write(string.format("%q\n",str))
+        --file:write("endline\n")
     end
     --]=]
 	local function prstak(stk)
@@ -60,13 +60,29 @@ local function ReceiveTCPLoop(tcppars, numsccomm)
     local function sendtcp(msg)
 		if not listentcp then return end
         msg = int2str(#msg,4)..msg
+		-- if msg:match("/b_getn") then
+			-- print(string.format("sendtcp %q",msg))
+			-- filelog("sendtcp "..msg)
+		-- end
         listentcp:send(msg)
     end
-    local function receivetcp()
-        local len,stat = listentcp:receive(4)
-        if not len then return nil,stat end
-        return listentcp:receive(str2int(len))
-    end
+	
+	local receivetcp
+	do
+		local tcpleng, tcpstat, dgram
+		receivetcp = function()
+			if not tcpleng then
+				tcpleng, tcpstat = listentcp:receive(4)
+				if not tcpleng then
+					--prerror("tcp geting len",tcpstat)
+					return nil,tcpstat 
+				end
+			end
+			dgram, tcpstat = listentcp:receive(str2int(tcpleng))
+			if dgram then tcpleng = nil end
+			return dgram, tcpstat
+		end
+	end
 	local function notify_and_done(val)
 		print("notify_and_done called", val)
 		sendtcp(toOSC({"/notify",{val}}))
@@ -141,7 +157,12 @@ local function ReceiveTCPLoop(tcppars, numsccomm)
 	local olddgram = ""
 	while true do
 		local dgram,status = receivetcp()
-		--if lindaloop(0) then print("send notify 0");sendtcp(toOSC({"/notify",{0}})); return end
+		-- if dgram then
+			-- filelog(dgram:sub(1,50))
+		-- else
+			-- file:write(status.."\n")
+		-- end
+
 		if lindaloop(0) then print("send notify 0");notify_and_done(0); return end
 		if dgram then
 			if #dgram%4~=0 then prerror("osc not 4 multiple");prerror(dgram) end

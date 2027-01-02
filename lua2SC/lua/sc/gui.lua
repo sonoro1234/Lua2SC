@@ -431,7 +431,9 @@ function FScope(op)
 	Knob("smo",0,1,smooth,function(v) smooth=v end)
 
 	OSCFunc.newfilter("/b_setn",co.scopebufnum,function(msg)
-				--print("b_setn",msg[2][1])
+				
+				--print("b_setn",msg[2][1],msg[2][2],msg[2][3],string.format("%g",msg[2][5]))
+
 				local t = {}
 				local fac = 1/(co.bins)
 				for i=4,#msg[2],2 do
@@ -446,16 +448,24 @@ function FScope(op)
 					return t[math.floor(bin+0.5)] or 0
 				end}}
 				sendBundle{"/n_set",{co.node,"smooth",{"float",smooth},"smear",{"int32",smear}}}
-				QueueAction(0.1,{function() ThreadServerSend{"/b_getn",{co.scopebufnum,0,co.bins}} end})
+				QueueAction(0.1,{function() 
+					--print("b_getn",co.scopebufnum,0,co.bins)
+					ThreadServerSend{"/b_getn",{co.scopebufnum,0,co.bins}}; 
+				end})
+
 			end)
-	QueueAction(0.5,{function() 
+
+	QueueAction(0.5,{function()
+		--print("b_getn",co.scopebufnum,0,co.bins)
 		ThreadServerSend{"/b_getn",{co.scopebufnum,0,co.bins}} 
 	end})
 
 
-	local msg ={"/s_new", {"FScopesynth", co.node, 1, 0,  "scopebufnum", {"int32",co.scopebufnum},"busin",{"int32",co.busin}}}
+	local msg ={"/s_new", {"FScopesynth", co.node, 1, 0, "scopebufnum", {"int32",co.scopebufnum},"busin",{"int32",co.busin}}}
 	msg ={"/b_alloc",{ co.scopebufnum, co.bins, 1,{"blob",toOSC(msg)}}}
 	sendBundle(msg)
+
 	return {query=function() QueueAction(0.1,{function() ThreadServerSend{"/b_getn",{co.scopebufnum,0,co.bins}} end}) end}
+
 end
 gui = {default_control = "knob",guiPanelTable=guiPanelTable}

@@ -7,11 +7,11 @@ local function ReceiveUDPLoop(tcppars,numsccomm)
 	local traceOSCFunc = false
 	local lanes = require "lanes" --.configure()
     --[=[ logging
-    local file  = io.open([[C:\LUA\lua2sc\logsctcp.txt]],"w+")
+    local file  = io.open([[C:\Lua2SC\logscudp.txt]],"w+")
     local function filelog(str)
-        file:write("line\n")
-        file:write(str)
-        file:write("\nendline\n")
+        --file:write("line\n")
+        file:write(string.format("%q\n",str))
+        --file:write("endline\n")
     end
     --]=]
 	local function prstak(stk)
@@ -103,6 +103,9 @@ local function ReceiveUDPLoop(tcppars,numsccomm)
 					end
 				end
             elseif key == "sendsc" then
+				-- if val:match"b_getn" then
+					-- file:write("sendudp b_getn\n")
+				-- end
                 listenudp:send(val)
 			elseif key == "trace" then
                 trace = val[1]
@@ -144,7 +147,11 @@ local function ReceiveUDPLoop(tcppars,numsccomm)
 	while true do
 		local dgram,status = listenudp:receive()
 		if lindaloop(0) then print("send notify 0");notify_and_done(0); return end
-		--if lindaloop(0) then return end
+		-- if dgram then
+			-- filelog(dgram:sub(1,50))
+		-- else
+			-- file:write(status.."\n")
+		-- end
 		if dgram then
             --[[ for debugging tcp
 			local succ,msg = pcall(fromOSC,dgram)
